@@ -146,11 +146,11 @@ See materials for more examples of cave descriptions.
 ## Part 1. Implementation of the Maze project
 
 You need to implement a Maze program that can generate and render perfect mazes and caves:
-- The program must be developed in C++ language of C++17 standard
+- The program must be developed in C++ language of C++20 standard
 - The program code must be located in the src folder
 - When writing code it is necessary to follow the Google style
 - The program must be built with Makefile which contains standard set of targets for GNU-programs: all, install, uninstall, clean, dvi, dist, tests. Installation directory could be arbitrary, except the building one
-- GUI implementation, based on any GUI library with API for C++17: Qt, SFML, GTK+, Nanogui, Nngui, etc.
+- GUI implementation, based on any GUI library with API for C++20: Qt, SFML, GTK+, Nanogui, Nngui, etc.
 - The program has a button to load the maze from a file, which is set in the format described [above](#maze-description)
 - Maximum size of the maze is
   50x50
