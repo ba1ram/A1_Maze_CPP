@@ -17,6 +17,14 @@ TEST(maze, MazeClassAnyParametersInitTest){
     EXPECT_EQ(maze.cols(), 30);
 }
 
+TEST(maze, MazeLoadFromFileWrongPathTest){
+    Maze maze;
 
+    EXPECT_FALSE(maze.load_from_file("Any Path"));
+}
 
+TEST(maze, MazeLoadFromFileTruePathTest){
+    Maze maze;
 
+    EXPECT_TRUE(maze.load_from_file("./fixtures/maze1.mz"));
+}
