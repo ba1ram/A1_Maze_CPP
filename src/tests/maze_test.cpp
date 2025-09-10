@@ -26,5 +26,5 @@ TEST(maze, MazeLoadFromFileWrongPathTest){
 TEST(maze, MazeLoadFromFileTruePathTest){
     Maze maze;
 
-    EXPECT_TRUE(maze.load_from_file("./fixtures/maze1.mz"));
+    EXPECT_TRUE(maze.load_from_file("./fixtures/maze_incorrect_data1.txt"));
 }
