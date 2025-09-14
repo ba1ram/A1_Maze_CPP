@@ -12,7 +12,7 @@ bool Maze::load_from_file(const std::string& path) {
 
     if(!file.is_open()) return false;
 
-    if( !(file >> rowCount >> colCount) || rowCount <= 0 || colCount <= 0) return false;
+    if( !(file >> rowCount >> colCount) || rowCount <= 0 || rowCount > 50 || colCount <= 0 || colCount > 50) return false;
     
     walls.assign(rowCount, std::vector<CallWalls>(colCount));
     for (size_t r = 0; r < rowCount; r++) {

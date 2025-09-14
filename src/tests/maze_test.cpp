@@ -31,3 +31,11 @@ TEST(maze, MazeClassColsValueTooSmallFileRead){
 TEST(maze, MazeClassRowsValueTooLargeFileRead){
     EXPECT_ANY_THROW(Maze maze("./fixtures/maze_missing_header2.mz"));
 }
+
+TEST(maze, MazeClassLowerLimitFileRead){
+    EXPECT_ANY_THROW(Maze maze("./fixtures/maze_missing_header3.mz"));
+}
+
+TEST(maze, MazeClassUpperLimitFileRead){
+    EXPECT_ANY_THROW(Maze maze("./fixtures/maze_missing_header4.mz"));
+}
