@@ -1,30 +1,33 @@
 #include <gtest/gtest.h>
 #include "A1_Maze.h"
 
-TEST(maze, MazeClassInitTest){
-    EXPECT_NO_THROW(Maze maze);
+TEST(maze, MazeClassInitWithTrueFilePath){
+    EXPECT_NO_THROW(Maze maze("./fixtures/maze1.mz"));
 }
 
-TEST(maze, MazeClassDefaultParametersInitTest){
-    Maze maze;
-    EXPECT_EQ(maze.rows(), 0);
-    EXPECT_EQ(maze.cols(), 0);
+TEST(maze, MazeClassInitWithWrongFilePath){
+    EXPECT_ANY_THROW(Maze maze("./fixtures/wrong.mz"));
 }
 
-TEST(maze, MazeClassAnyParametersInitTest){
-    Maze maze(50, 30);
-    EXPECT_EQ(maze.rows(), 50);
-    EXPECT_EQ(maze.cols(), 30);
+TEST(maze, MazeClassEnoughFileRead){
+    Maze maze("./fixtures/maze1.mz");
+    EXPECT_EQ(maze.rows(), 10);
+    EXPECT_EQ(maze.cols(), 10);
 }
 
-TEST(maze, MazeLoadFromFileWrongPathTest){
-    Maze maze;
-
-    EXPECT_FALSE(maze.load_from_file("Any Path"));
+TEST(maze, MazeClassIncompleteBottomWallsFileRead){
+    EXPECT_ANY_THROW(Maze maze("./fixtures/maze_incorrect_data1.mz"));
 }
 
-TEST(maze, MazeLoadFromFileTruePathTest){
-    Maze maze;
+TEST(maze, MazeClassIncompleteRightWallsFileRead){
+    EXPECT_ANY_THROW(Maze maze("./fixtures/maze_incorrect_data2.mz"));
+}
 
-    EXPECT_TRUE(maze.load_from_file("./fixtures/maze_incorrect_data1.txt"));
+
+TEST(maze, MazeClassColsValueTooSmallFileRead){
+    EXPECT_ANY_THROW(Maze maze("./fixtures/maze_missing_header1.mz"));
+}
+
+TEST(maze, MazeClassRowsValueTooLargeFileRead){
+    EXPECT_ANY_THROW(Maze maze("./fixtures/maze_missing_header2.mz"));
 }

@@ -14,7 +14,7 @@ class Maze {
     std::vector<std::vector<CallWalls>> walls;
 
 public:
-    Maze(size_t rows = 0, size_t cols = 0);
+    Maze(const std::string& filePath);
 
     std::size_t rows() const { return rowCount; }
     std::size_t cols() const { return colCount; }
