@@ -3,7 +3,9 @@
 #include <QtWidgets/QComboBox>
 #include <QtWidgets/QPushButton>
 #include <QtGui/QPainter>
+#include <QtWidgets/QFileDialog>
 #include <vector>
+#include <iostream>
 
 class Cell {
 public:
@@ -106,7 +108,7 @@ int main(int argc, char** argv){
 
     // Выпадающий список
     QComboBox* comboBox = new QComboBox(&window);
-    comboBox->addItems({"Лабиринт", "Пещера"});
+    comboBox->addItems({"Лабиринт"});
     comboBox->setGeometry(grid->x() + grid->width() + 10, padding, 200, 50); // справа от сетки
     comboBox->setStyleSheet(
         "QComboBox {"
@@ -139,7 +141,19 @@ int main(int argc, char** argv){
         "font-size: 20px;"   // размер текста
         //"font-weight: bold;" // жирный (по желанию)
     );
+    QObject::connect(fromFileBtn, &QPushButton::clicked, [&]() {
+        QString fileName = QFileDialog::getOpenFileName(
+            &window,
+            "Загрузить из файла",
+            "",
+            "Все файлы (*.*);;Лабиринт (*.mz);;Текстовые файлы (*.txt)"
+        );
 
+        if (!fileName.isEmpty()) {
+            std::cout << "Выбран файл: " << fileName.toStdString() << std::endl;
+            // TODO: здесь можно написать загрузку лабиринта из файла
+        }
+    });
 
     fromFileBtn->show();
 
