@@ -1,6 +1,8 @@
+MAKEFLAGS += --no-print-directory
 
 all :
-	@echo "Сборка проекта, генерация исполняемого файла"
+	@$(MAKE) -C ./backend
+	@$(MAKE) -C ./gui/qt6
 
 install : all
 	@echo "Установка программы в кталог"
@@ -9,7 +11,8 @@ uninstall :
 	@echo "Удаление программы из каталога "
 
 clean :
-	@echo "Удалить объектные файлы"
+	@-$(MAKE) -C ./backend clean
+	@$(MAKE) -C ./gui/qt6 clean
 
 dvi :
 	@echo "Документация"

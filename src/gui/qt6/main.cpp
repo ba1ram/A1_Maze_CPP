@@ -6,7 +6,7 @@
 #include <QtWidgets/QFileDialog>
 #include <vector>
 #include <iostream>
-
+#include "../../backend/A1_Maze.h"
 
 class Cell {
 public:
@@ -93,6 +93,7 @@ private:
 int main(int argc, char** argv){
     QApplication app(argc, argv);
 
+
     QWidget window;
     window.setWindowTitle("Maze");
     window.resize(730, 520);
@@ -152,6 +153,9 @@ int main(int argc, char** argv){
 
         if (!fileName.isEmpty()) {
             std::cout << "Выбран файл: " << fileName.toStdString() << std::endl;
+            Maze maze(fileName.toStdString());
+            std::cout << "Rows :: " << maze.rows() << std::endl;
+            std::cout << "Cols :: " << maze.cols() << std::endl;
             // TODO: здесь можно написать загрузку лабиринта из файла
         }
     });
