@@ -56,14 +56,27 @@ public:
         return m_cells[row][col];
     }
 
+    void setRowsCols(int rows, int cols) {
+        m_rows = rows;
+        m_cols = cols;
+
+        m_cells.clear();
+        for (int i = 0; i < m_rows; ++i) {
+            std::vector<Cell> rowCells;
+            for (int j = 0; j < m_cols; ++j) {
+                rowCells.emplace_back(i, j);
+            }
+            m_cells.push_back(rowCells);
+        }
+    }
 protected:
     void paintEvent(QPaintEvent* event) override {
         Q_UNUSED(event);
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
 
-        int cellWidth = width() / m_cols;
-        int cellHeight = height() / m_rows;
+        int cellWidth = (m_cols > 0) ? width() / m_cols : width();
+        int cellHeight = (m_rows > 0) ? height() / m_rows : height();
 
         QPen pen(Qt::black);
         pen.setWidth(2);
@@ -93,6 +106,7 @@ private:
 int main(int argc, char** argv){
     QApplication app(argc, argv);
 
+    Maze maze;
 
     QWidget window;
     window.setWindowTitle("Maze");
@@ -103,7 +117,7 @@ int main(int argc, char** argv){
     int padding = 10; // отступ сверху и слева
 
     // Сетка
-    GridWidget* grid  = new GridWidget(10, 10, &window);
+    GridWidget* grid  = new GridWidget(maze.cols(), maze.rows(), &window);
     grid->move(padding, padding); // позиция от верхнего и левого края
     grid->setStyleSheet("background-color: #d7d7d7; border: 2px solid black;");
 
@@ -153,9 +167,16 @@ int main(int argc, char** argv){
 
         if (!fileName.isEmpty()) {
             std::cout << "Выбран файл: " << fileName.toStdString() << std::endl;
-            Maze maze(fileName.toStdString());
-            std::cout << "Rows :: " << maze.rows() << std::endl;
-            std::cout << "Cols :: " << maze.cols() << std::endl;
+            maze.load_from_file(fileName.toStdString());
+            grid->setRowsCols(maze.rows(), maze.cols());
+
+            for(int i = 0; i < maze.rows(); i++){
+                for(int j = 0; j < maze.cols(); j++){
+                    grid->getCell(i, j).setRight(true);
+                    grid->update(); 
+                }
+            }
+
             // TODO: здесь можно написать загрузку лабиринта из файла
         }
     });
