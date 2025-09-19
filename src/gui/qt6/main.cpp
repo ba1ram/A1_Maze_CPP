@@ -108,7 +108,7 @@ int main(int argc, char** argv){
 
     // Выпадающий список
     QComboBox* comboBox = new QComboBox(&window);
-    comboBox->addItems({"Лабиринт"});
+    comboBox->addItems({"Labyrinth"});
     comboBox->setGeometry(grid->x() + grid->width() + 10, padding, 200, 50); // справа от сетки
     comboBox->setStyleSheet(
         "QComboBox {"
@@ -125,7 +125,7 @@ int main(int argc, char** argv){
 
 
     QPushButton* resetBtn = new QPushButton(&window);
-    resetBtn->setText("Сбросить");
+    resetBtn->setText("Reset");
     resetBtn->setGeometry(grid->x() + grid->width() + 10, grid->y() + grid->height() - 50, 200, 50);
     resetBtn->setStyleSheet(
         "font-size: 20px;"   // размер текста
@@ -135,7 +135,7 @@ int main(int argc, char** argv){
 
 
     QPushButton* fromFileBtn = new QPushButton(&window);
-    fromFileBtn->setText("Из файла...");
+    fromFileBtn->setText("Import");
     fromFileBtn->setGeometry(grid->x() + grid->width() + 10, resetBtn->y() - resetBtn->height() - 5, 200, 50);
     fromFileBtn->setStyleSheet(
         "font-size: 20px;"   // размер текста
@@ -144,9 +144,9 @@ int main(int argc, char** argv){
     QObject::connect(fromFileBtn, &QPushButton::clicked, [&]() {
         QString fileName = QFileDialog::getOpenFileName(
             &window,
-            "Загрузить из файла",
+            "Load from file",
             "",
-            "Все файлы (*.*);;Лабиринт (*.mz);;Текстовые файлы (*.txt)"
+            "All files (*.*);;Labyrinth (*.mz);;Text files (*.txt)"
         );
 
         if (!fileName.isEmpty()) {
