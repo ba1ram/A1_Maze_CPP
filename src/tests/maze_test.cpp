@@ -39,3 +39,18 @@ TEST(maze, MazeClassLowerLimitFileRead){
 TEST(maze, MazeClassUpperLimitFileRead){
     EXPECT_ANY_THROW(Maze maze("./fixtures/maze_missing_header4.mz"));
 }
+
+TEST(maze, MazeClassGetCellCorrectData){
+    Maze maze("./fixtures/Maze4x4.mz");
+    EXPECT_EQ(maze.get_call(0, 0).bottom, true);
+    EXPECT_EQ(maze.get_call(0, 0).right, false);
+    EXPECT_EQ(maze.get_call(0, 2).bottom, true);
+    EXPECT_EQ(maze.get_call(0, 2).right, false);
+    EXPECT_EQ(maze.get_call(3, 3).bottom, true);
+    EXPECT_EQ(maze.get_call(3, 3).right, true);
+}
+
+TEST(maze, MazeClassGetCellWrongData){
+    Maze maze("./fixtures/Maze4x4.mz");
+    EXPECT_ANY_THROW(maze.get_call(4, 4));
+}

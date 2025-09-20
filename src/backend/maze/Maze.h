@@ -20,6 +20,8 @@ public:
     std::size_t rows() const { return rowCount; }
     std::size_t cols() const { return colCount; }
 
+    CallWalls get_call(size_t r, size_t c);
+
 
     bool load_from_file(const std::string& fileName);
 };
