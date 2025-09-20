@@ -11,7 +11,7 @@
 class Cell {
 public:
     Cell(int row, int col)
-        : m_row(row), m_col(col), top(true), bottom(true), left(true), right(true) {}
+        : m_row(row), m_col(col), top(false), bottom(false), left(false), right(false) {}
 
     int row() const { return m_row; }
     int col() const { return m_col; }
