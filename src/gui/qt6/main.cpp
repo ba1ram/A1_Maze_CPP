@@ -172,7 +172,8 @@ int main(int argc, char** argv){
 
             for(int i = 0; i < maze.rows(); i++){
                 for(int j = 0; j < maze.cols(); j++){
-                    grid->getCell(i, j).setRight(true);
+                    grid->getCell(i, j).setRight(maze.get_call(i, j).right);
+                    grid->getCell(i, j).setBottom(maze.get_call(i, j).bottom);
                     grid->update(); 
                 }
             }
