@@ -7,6 +7,13 @@ Maze::Maze(const std::string& filePath) {
         throw std::runtime_error("Не удалось загрузить лабиринт из файла: " + filePath);
 }
 
+
+
+CallWalls Maze::get_call(size_t r, size_t c){
+    return walls.at(r).at(c);
+}
+
+
 bool Maze::load_from_file(const std::string& path) {
     std::ifstream file(path);
 
