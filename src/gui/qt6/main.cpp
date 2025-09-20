@@ -36,14 +36,24 @@ private:
 };
 
 
-class GridWidget : public QWidget {
+class GridWidget : public QFrame {
 public:
     GridWidget(int rows, int cols, QWidget* parent = nullptr)
-        : QWidget(parent), m_rows(rows), m_cols(cols) {
+        : QFrame(parent), m_rows(rows), m_cols(cols) 
+    {
         setFixedSize(500, 500);
         createCells();
         move(10, 10);
-        setStyleSheet("background-color: #3c3c3c; border: 2px solid black;");
+
+        // Настройка рамки для эффекта выпуклости
+        setFrameShape(QFrame::Panel);   // форма панели
+        setFrameShadow(QFrame::Sunken); // эффект выпуклости
+        setLineWidth(3);  // толщина рамки
+        setMidLineWidth(1); // дополнительная линия посередине
+        if(m_rows == 0 || m_cols == 0)
+            setStyleSheet("background-color: #4f4f4f;");
+        else 
+            setStyleSheet("background-color: #d7d7d7;");
         show();
     }
 
@@ -124,13 +134,6 @@ int main(int argc, char** argv) {
         if (!fileName.isEmpty()) {
             std::cout << "Выбран файл: " << fileName.toStdString() << std::endl;
 
-            
-            int rows = 10;
-            int cols = 10;
-            grid->setParent(nullptr); 
-            delete grid;
-
-            grid = new GridWidget(rows, cols, &window);
         }
     });
 
