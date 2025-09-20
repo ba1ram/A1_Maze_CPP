@@ -11,7 +11,7 @@
 class Cell {
 public:
     Cell(int row, int col)
-        : m_row(row), m_col(col), top(false), bottom(false), left(false), right(false) {}
+        : m_row(row), m_col(col), top(true), bottom(true), left(true), right(true) {}
 
     int row() const { return m_row; }
     int col() const { return m_col; }
@@ -36,13 +36,29 @@ private:
 };
 
 
-class GridWidget : public QWidget {
+class GridWidget : public QFrame {
 public:
     GridWidget(int rows, int cols, QWidget* parent = nullptr)
-        : QWidget(parent), m_rows(rows), m_cols(cols) {
+        : QFrame(parent), m_rows(rows), m_cols(cols) 
+    {
         setFixedSize(500, 500);
+        createCells();
+        move(10, 10);
 
-        // Создаем ячейки
+        // Настройка рамки для эффекта выпуклости
+        setFrameShape(QFrame::Panel);   // форма панели
+        setFrameShadow(QFrame::Sunken); // эффект выпуклости
+        setLineWidth(3);  // толщина рамки
+        setMidLineWidth(1); // дополнительная линия посередине
+        if(m_rows == 0 || m_cols == 0)
+            setStyleSheet("background-color: #4f4f4f;");
+        else 
+            setStyleSheet("background-color: #d7d7d7;");
+        show();
+    }
+
+    void createCells() {
+        m_cells.clear();
         for (int i = 0; i < m_rows; ++i) {
             std::vector<Cell> rowCells;
             for (int j = 0; j < m_cols; ++j) {
@@ -50,6 +66,7 @@ public:
             }
             m_cells.push_back(rowCells);
         }
+        update();
     }
 
     Cell& getCell(int row, int col) {
@@ -72,6 +89,8 @@ public:
 protected:
     void paintEvent(QPaintEvent* event) override {
         Q_UNUSED(event);
+        if (m_cells.empty()) return; 
+
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
 
@@ -88,7 +107,6 @@ protected:
                 int y = i * cellHeight;
                 Cell& cell = m_cells[i][j];
 
-                // Рисуем только те стены, которые есть
                 if (cell.hasTop()) painter.drawLine(x, y, x + cellWidth, y);
                 if (cell.hasBottom()) painter.drawLine(x, y + cellHeight, x + cellWidth, y + cellHeight);
                 if (cell.hasLeft()) painter.drawLine(x, y, x, y + cellHeight);
@@ -98,12 +116,12 @@ protected:
     }
 
 private:
-    int m_rows;
-    int m_cols;
+    int m_rows = 0;
+    int m_cols = 0;
     std::vector<std::vector<Cell>> m_cells;
 };
 
-int main(int argc, char** argv){
+int main(int argc, char** argv) {
     QApplication app(argc, argv);
 
     Maze maze;
@@ -114,61 +132,28 @@ int main(int argc, char** argv){
     window.setFixedSize(730, 520);
     window.setStyleSheet("background-color: #3c3c3c; color: white;");
 
-    int padding = 10; // отступ сверху и слева
+    GridWidget* grid = new GridWidget(0, 0, &window); 
 
-    // Сетка
-    GridWidget* grid  = new GridWidget(maze.cols(), maze.rows(), &window);
-    grid->move(padding, padding); // позиция от верхнего и левого края
-    grid->setStyleSheet("background-color: #d7d7d7; border: 2px solid black;");
-
-
-    // Выпадающий список
-    QComboBox* comboBox = new QComboBox(&window);
-    comboBox->addItems({"Labyrinth"});
-    comboBox->setGeometry(grid->x() + grid->width() + 10, padding, 200, 50); // справа от сетки
-    comboBox->setStyleSheet(
-        "QComboBox {"
-        "   color: white;"
-        "   font-size: 20px;"
-        "   text-align: center;"    /* текст по центру */
-        "}"
-        "QComboBox QAbstractItemView {"
-        "   selection-background-color: #a0a0a0;"
-        "}"
-    );
-    comboBox->show();
-
-
-
-    QPushButton* resetBtn = new QPushButton(&window);
-    resetBtn->setText("Reset");
-    resetBtn->setGeometry(grid->x() + grid->width() + 10, grid->y() + grid->height() - 50, 200, 50);
-    resetBtn->setStyleSheet(
-        "font-size: 20px;"   // размер текста
-        //"font-weight: bold;" // жирный (по желанию)
-    );
+    QPushButton* resetBtn = new QPushButton("Reset", &window);
+    resetBtn->setGeometry(520, 460, 200, 50);
+    resetBtn->setStyleSheet("font-size: 20px;");
     resetBtn->show();
 
+    QPushButton* fromFileBtn = new QPushButton("Import", &window);
+    fromFileBtn->setGeometry(520, 400, 200, 50);
+    fromFileBtn->setStyleSheet("font-size: 20px;");
+    fromFileBtn->show();
 
-    QPushButton* fromFileBtn = new QPushButton(&window);
-    fromFileBtn->setText("Import");
-    fromFileBtn->setGeometry(grid->x() + grid->width() + 10, resetBtn->y() - resetBtn->height() - 5, 200, 50);
-    fromFileBtn->setStyleSheet(
-        "font-size: 20px;"   // размер текста
-        //"font-weight: bold;" // жирный (по желанию)
-    );
     QObject::connect(fromFileBtn, &QPushButton::clicked, [&]() {
-        QString fileName = QFileDialog::getOpenFileName(
-            &window,
-            "Load from file",
-            "",
-            "All files (*.*);;Labyrinth (*.mz);;Text files (*.txt)"
-        );
-
+        QString fileName = QFileDialog::getOpenFileName(&window, "Load from file", "", "All files (*.*);;Labyrinth (*.mz);;Text files (*.txt)");
         if (!fileName.isEmpty()) {
             std::cout << "Выбран файл: " << fileName.toStdString() << std::endl;
             maze.load_from_file(fileName.toStdString());
-            grid->setRowsCols(maze.rows(), maze.cols());
+
+            grid->setParent(nullptr);
+            delete grid;
+            
+            grid = new GridWidget(maze.rows(), maze.cols(), &window);
 
             for(int i = 0; i < maze.rows(); i++){
                 for(int j = 0; j < maze.cols(); j++){
@@ -182,9 +167,12 @@ int main(int argc, char** argv){
         }
     });
 
-    fromFileBtn->show();
+    QObject::connect(resetBtn, &QPushButton::clicked, [&]() {
+        grid->setParent(nullptr);
+        delete grid;
 
-
+        grid = new GridWidget(0, 0, &window);
+    });
 
     window.show();
     return app.exec();
