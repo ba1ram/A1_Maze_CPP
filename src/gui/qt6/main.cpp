@@ -7,6 +7,7 @@
 #include <vector>
 #include <iostream>
 #include "../../backend/A1_Maze.h"
+#include "QtWidgets/QMessageBox"
 
 class Cell {
 public:
@@ -147,23 +148,29 @@ int main(int argc, char** argv) {
     QObject::connect(fromFileBtn, &QPushButton::clicked, [&]() {
         QString fileName = QFileDialog::getOpenFileName(&window, "Load from file", "", "All files (*.*);;Labyrinth (*.mz);;Text files (*.txt)");
         if (!fileName.isEmpty()) {
-            std::cout << "Выбран файл: " << fileName.toStdString() << std::endl;
-            maze.load_from_file(fileName.toStdString());
+            try {
+                std::cout << "Выбран файл: " << fileName.toStdString() << std::endl;
+                
+                // Попытка загрузки лабиринта
+                maze.load_from_file(fileName.toStdString());
 
-            grid->setParent(nullptr);
-            delete grid;
-            
-            grid = new GridWidget(maze.rows(), maze.cols(), &window);
+                // Пересоздаём виджет сетки
+                grid->setParent(nullptr);
+                delete grid;
+                grid = new GridWidget(maze.rows(), maze.cols(), &window);
 
-            for(int i = 0; i < maze.rows(); i++){
-                for(int j = 0; j < maze.cols(); j++){
-                    grid->getCell(i, j).setRight(maze.get_call(i, j).right);
-                    grid->getCell(i, j).setBottom(maze.get_call(i, j).bottom);
-                    grid->update(); 
+                for(int i = 0; i < maze.rows(); i++){
+                    for(int j = 0; j < maze.cols(); j++){
+                        grid->getCell(i, j).setRight(maze.get_call(i, j).right);
+                        grid->getCell(i, j).setBottom(maze.get_call(i, j).bottom);
+                    }
                 }
-            }
+                grid->update();
 
-            // TODO: здесь можно написать загрузку лабиринта из файла
+            } catch (const std::exception& e) {
+                // Показываем пользователю окно с ошибкой
+                QMessageBox::critical(&window, "Ошибка загрузки лабиринта", e.what());
+            }
         }
     });
 
