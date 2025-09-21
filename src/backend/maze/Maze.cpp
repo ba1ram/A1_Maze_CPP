@@ -81,27 +81,6 @@ void Maze::generate(size_t rows, size_t cols){
         }
 
         
-        for (size_t c = 0; c < colCount; c++) {
-            int count = 0;
-            if (c > 0 && matrix[r][c] == matrix[r][c - 1]) continue;
-            for (size_t j = c; j < colCount; j++) {
-                if (matrix[r][c] == matrix[r][j])
-                    count++;
-            }
-            if (count == 1) {
-                walls[r][c].bottom = false;
-                if (r + 1 < rowCount) matrix[r + 1][c] = matrix[r][c];
-            }
-            else {
-                for (size_t j = c; j < colCount; j++) {
-                    if (matrix[r][j] == matrix[r][c] && dist(gen)) {
-                        walls[r][j].bottom = false;
-                        if (r + 1 < rowCount) matrix[r + 1][j] = matrix[r][j];
-                    }
-                }
-            }
-        }
-        
     }
 
 }
