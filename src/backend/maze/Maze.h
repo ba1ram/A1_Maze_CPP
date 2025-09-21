@@ -23,5 +23,5 @@ public:
     CallWalls get_call(size_t r, size_t c);
 
 
-    bool load_from_file(const std::string& fileName);
+    void load_from_file(const std::string& fileName);
 };
