@@ -54,3 +54,8 @@ TEST(maze, MazeClassGetCellWrongData){
     Maze maze("./fixtures/Maze4x4.mz");
     EXPECT_ANY_THROW(maze.get_call(4, 4));
 }
+
+TEST(maze, MazeClassBEEBBEBEBBEBBBBBBBBBBBBBBBBBB){
+    Maze maze;
+    maze.generate(10, 10);
+}
