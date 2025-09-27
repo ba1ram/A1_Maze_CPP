@@ -59,29 +59,23 @@ void Maze::generate(size_t rows, size_t cols){
     std::mt19937 gen(rd());
     std::uniform_int_distribution<> dist(0, 1);   // bool has_wall = dist(gen);
 
-    std::vector<std::vector<int>> matrix;
-    matrix.assign(rowCount, std::vector<int>(colCount));
-    int index = 1;
-
-    for (size_t r = 0; r < rowCount; r++) {
-        for (size_t c = 0; c < colCount; c++) {
-            matrix[r][c] = index;
-            index++;
-        }
-    }
-
-    for (size_t r = 0; r < rowCount; r++) {
-        for (size_t c = 0; c < colCount - 1; c++) {
-            if (dist(gen)) {
-                if (matrix[r][c] != matrix[r][c + 1]) {
-                    walls[r][c].right = false;
-                    matrix[r][c + 1] = matrix[r][c];
-                }
+    for(int i = 0; i < rowCount; i++){
+        UnionFind dsu(colCount);
+        for(int j = 0; j < colCount-1; j++){
+            if(dist(gen)) {
+                walls[i][j].right = false;
+                dsu.unionSet(j, j + 1);
             }
         }
 
-        
+        for(int j = 0; j < colCount-1; j++){
+            if(dsu.setSize(j) == 1) walls[i][j].bottom = false;
+        }
+
+
     }
+
+
 
 }
 
