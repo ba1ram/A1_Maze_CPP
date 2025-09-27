@@ -8,6 +8,46 @@ struct CallWalls {
     bool bottom;
 };
 
+
+class UnionFind{
+public:
+    UnionFind(int n){
+        parent.resize(n);
+        size.resize(n, 1);
+        std::iota(parent.begin(), parent.end(), 0);
+    }
+
+
+    int find(int x){
+        if(parent[x] != x)
+            parent[x] = find(parent[x]);
+        return parent[x];
+    }
+
+    void unionSet(int x, int y){
+        x = find(x);
+        y = find(y);
+
+        if(x == y) return;
+            
+        if(size[x] < size[y])
+            std::swap(x, y);
+    
+        parent[y] = x;
+        size[x] += size[y];
+
+
+    }
+
+    int setSize(int x){
+        return size[x];
+    }
+
+private:
+    std::vector<int> parent;
+    std::vector<int> size;
+};
+
 class Maze {
     size_t rowCount;
     size_t colCount;
