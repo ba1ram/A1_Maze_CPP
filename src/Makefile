@@ -2,8 +2,12 @@
 all :
 	@echo "Сборка проекта, генерация исполняемого файла"
 
-install : all
-	@echo "Установка программы в кталог"
+install : 
+	make -C ./backend/ clean
+	make -C ./backend/
+	make -C ./tests/ clean
+	make -C ./tests/
+	./tests/tests
 
 uninstall :
 	@echo "Удаление программы из каталога "

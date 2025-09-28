@@ -46,6 +46,31 @@ void Maze::load_from_file(const std::string& path) {
         throw std::runtime_error("Invalid data in file: " + path);
 }
 
+void Maze::printMaze() {
+
+    for (size_t i = 0; i < rowCount; i++) {
+        // Левая граница
+        for (size_t j = 0; j < colCount; j++) {
+            // Клетка (всегда "проход" внутри)
+            std::cout << "k" << j%10;
+
+            // Правая граница
+            if (walls[i][j].right) std::cout << "██";
+            else std::cout << "  ";
+        }
+        std::cout << "\n";
+
+        // Нижняя граница строки
+        for (size_t j = 0; j < colCount; j++) {
+            if (walls[i][j].bottom) std::cout << "██";
+            else std::cout << "  ";
+
+            std::cout << "██";
+        }
+        std::cout << "\n";
+    }
+}
+
 void Maze::generate(size_t rows, size_t cols){
     if(rows <= 0 || rows > 50 || cols <= 0 || cols > 50) 
         throw std::runtime_error("Invalid matrix size");
@@ -59,24 +84,32 @@ void Maze::generate(size_t rows, size_t cols){
     std::mt19937 gen(rd());
     std::uniform_int_distribution<> dist(0, 1);   // bool has_wall = dist(gen);
 
-    for(int i = 0; i < rowCount; i++){
-        UnionFind dsu(colCount);
-        for(int j = 0; j < colCount-1; j++){
-            if(dist(gen)) {
+    UnionFind dsu(colCount);
+    for(size_t i = 0; i < rowCount; i++){
+        
+        for(size_t j = 0; j < colCount-1; j++){
+            if(dsu.find(j) != dsu.find(j + 1) && dist(gen)) {
                 walls[i][j].right = false;
                 dsu.unionSet(j, j + 1);
             }
         }
 
-        for(int j = 0; j < colCount-1; j++){
-            if(dsu.setSize(j) == 1) walls[i][j].bottom = false;
+        UnionFind nextRow(colCount);
+        std::unordered_map<int, std::vector<int>> sets;
+        for(size_t j = 0; j < colCount; j++){
+            sets[dsu.find(j)].push_back(j);
+        }
+
+        for(size_t j = 0; j < colCount; j++){
+            if(sets[dsu.find(j)].size() == 1){
+                walls[i][j].bottom = false;
+                nextRow.unionSet(j, dsu.find(j));
+            }
         }
 
 
+        dsu = nextRow;
     }
 
-
-
+    printMaze();
 }
-
-

@@ -2,10 +2,11 @@
 #include <stddef.h>
 #include <vector>
 #include <string>
+#include <numeric>
 
 struct CallWalls {
-    bool right;
-    bool bottom;
+    bool right = true;
+    bool bottom = true;
 };
 
 
@@ -40,7 +41,8 @@ public:
     }
 
     int setSize(int x){
-        return size[x];
+        int root = find(x);
+        return size[root];
     }
 
 private:
@@ -65,4 +67,5 @@ public:
 
     void load_from_file(const std::string& fileName);
     void generate(size_t rows, size_t cols);
+    void printMaze();
 };
