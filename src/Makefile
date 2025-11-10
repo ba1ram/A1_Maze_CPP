@@ -13,7 +13,8 @@ uninstall :
 	@echo "Удаление программы из каталога "
 
 clean :
-	@echo "Удалить объектные файлы"
+	make -C ./backend/ clean
+	make -C ./tests/ clean
 
 dvi :
 	@echo "Документация"

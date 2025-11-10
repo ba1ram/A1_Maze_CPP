@@ -79,6 +79,11 @@ void Maze::generate(size_t rows, size_t cols) {
     colCount = cols;
     walls.assign(rowCount, std::vector<CallWalls>(colCount, {true, true}));
 
+    for(std::size_t r = 0; r < rowCount; r++){
+        for(std::size_t c = 0; c < colCount; c++){
+            
+        }
+    }
     
 
     printMaze();
