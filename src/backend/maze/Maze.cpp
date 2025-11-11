@@ -79,9 +79,16 @@ void Maze::generate(size_t rows, size_t cols) {
     colCount = cols;
     walls.assign(rowCount, std::vector<CallWalls>(colCount, {true, true}));
 
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<> dist(0, 1);
+
+    DSU sets(rowCount * colCount);
     for(std::size_t r = 0; r < rowCount; r++){
-        for(std::size_t c = 0; c < colCount; c++){
-            
+        for(std::size_t c = 1; c < colCount; c++){
+            if(sets.find(c - 1) != sets.find(c) &&  dist(gen) == true){
+                walls[r][c-1].right = false;
+            }
         }
     }
     
