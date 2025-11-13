@@ -4,6 +4,7 @@
 #include <string>
 #include <numeric>
 #include <stdexcept>
+#include <iostream>
 
 struct CallWalls {
     bool right = true;

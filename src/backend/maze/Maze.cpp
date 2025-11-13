@@ -88,30 +88,33 @@ void Maze::generate(size_t rows, size_t cols) {
     for(std::size_t r = 0; r < rowCount; r++){
         std::cout << "--------------" << std::endl;
         std::cout << "Row number " << r + 1 << std::endl;
-        std::map<int, int> curRow;
+        std::map<int, int> countInSet;
+
+
         for(std::size_t c = 0; c < colCount; c++){ 
-            if(c > 0 && sets.find(c + r * colCount - 1) != sets.find(c + r * colCount) &&  dist(gen) == true){
-                sets.set_union(c + r * colCount - 1, c + r * colCount);
-                walls[r][c-1].right = false;
+            int curIndex = c + r * colCount;
+            if(c > 0 && sets.find(curIndex - 1) != sets.find(curIndex) && dist(gen) == true){
+                sets.set_union(curIndex - 1, curIndex);
+                walls[r][c - 1].right = false;
             }
-            curRow[sets.find(c + r * colCount)]++;
+            countInSet[sets.find(curIndex)]++;
         }
 
-        for(std::size_t c = 0; c < colCount; c++){
-            if(curRow.count(c + r * colCount)){
-                if(curRow[c + r * colCount] == 1 && r < rowCount - 1){
-                    sets.set_union(c + r * colCount + colCount, c + r * colCount);
-                    walls[r][c].bottom = false;
-                }
+        for(std::size_t c = 0; c < colCount; c++){ 
+            int curIndex = c + r * colCount;
+            if(r < rowCount - 1 && countInSet[sets.find(curIndex)] == 1 && sets.find(curIndex + colCount) != sets.find(curIndex)){
+                sets.set_union(curIndex, curIndex + colCount);
+                walls[r][c].bottom = false;
+                
             }
         }
 
-        for (const auto& pair : curRow){
+        for(const auto& pair : countInSet){
             std::cout << pair.first << " " << pair.second << std::endl;
         }
     }
-    
 
     printMaze();
+    
 }
 
