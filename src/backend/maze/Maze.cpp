@@ -4,6 +4,7 @@
 #include <random>
 #include <list>
 #include <algorithm>
+#include <map>
 
 Maze::Maze(const std::string& filePath) {
     load_from_file(filePath);
@@ -85,13 +86,32 @@ void Maze::generate(size_t rows, size_t cols) {
 
     DSU sets(rowCount * colCount);
     for(std::size_t r = 0; r < rowCount; r++){
-        for(std::size_t c = 1; c < colCount; c++){
-            if(sets.find(c - 1) != sets.find(c) &&  dist(gen) == true){
+        std::cout << "--------------" << std::endl;
+        std::cout << "Row number " << r + 1 << std::endl;
+        std::map<int, int> curRow;
+        for(std::size_t c = 0; c < colCount; c++){ 
+            if(c > 0 && sets.find(c + r * colCount - 1) != sets.find(c + r * colCount) &&  dist(gen) == true){
+                sets.set_union(c + r * colCount - 1, c + r * colCount);
                 walls[r][c-1].right = false;
             }
+            curRow[sets.find(c + r * colCount)]++;
+        }
+
+        for(std::size_t c = 0; c < colCount; c++){
+            if(curRow.count(c + r * colCount)){
+                if(curRow[c + r * colCount] == 1 && r < rowCount - 1){
+                    sets.set_union(c + r * colCount + colCount, c + r * colCount);
+                    walls[r][c].bottom = false;
+                }
+            }
+        }
+
+        for (const auto& pair : curRow){
+            std::cout << pair.first << " " << pair.second << std::endl;
         }
     }
     
 
     printMaze();
 }
+
