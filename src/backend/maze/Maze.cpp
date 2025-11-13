@@ -107,7 +107,10 @@ void Maze::generate(size_t rows, size_t cols) {
             bool openFlag = false;
 
             if(countInSet[sets.find(curIndex)] == 1) openFlag = true;
-            else countInSet[sets.find(curIndex)]--;
+            else{
+                openFlag = dist(gen);
+                countInSet[sets.find(curIndex)]--;
+            }
 
             if(openFlag && sets.find(curIndex + colCount) != sets.find(curIndex)){
                 sets.set_union(curIndex, curIndex + colCount);
