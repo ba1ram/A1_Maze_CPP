@@ -93,19 +93,25 @@ void Maze::generate(size_t rows, size_t cols) {
 
         for(std::size_t c = 0; c < colCount; c++){ 
             int curIndex = c + r * colCount;
-            if(c > 0 && sets.find(curIndex - 1) != sets.find(curIndex) && dist(gen) == true){
-                sets.set_union(curIndex - 1, curIndex);
-                walls[r][c - 1].right = false;
+            if(c > 0 && sets.find(curIndex - 1) != sets.find(curIndex)){
+                if(r == rowCount - 1 ||  dist(gen) == true){
+                    sets.set_union(curIndex - 1, curIndex);
+                    walls[r][c - 1].right = false;
+                }
             }
             countInSet[sets.find(curIndex)]++;
         }
 
-        for(std::size_t c = 0; c < colCount; c++){ 
+        for(std::size_t c = 0; c < colCount && r < rowCount - 1; c++){ 
             int curIndex = c + r * colCount;
-            if(r < rowCount - 1 && countInSet[sets.find(curIndex)] == 1 && sets.find(curIndex + colCount) != sets.find(curIndex)){
+            bool openFlag = false;
+
+            if(countInSet[sets.find(curIndex)] == 1) openFlag = true;
+            else countInSet[sets.find(curIndex)]--;
+
+            if(openFlag && sets.find(curIndex + colCount) != sets.find(curIndex)){
                 sets.set_union(curIndex, curIndex + colCount);
-                walls[r][c].bottom = false;
-                
+                walls[r][c].bottom = false;   
             }
         }
 
