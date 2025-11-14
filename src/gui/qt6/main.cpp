@@ -16,7 +16,9 @@
 #include "../../backend/A1_Maze.h"
 #include "QtWidgets/QMessageBox"
 
-// Создание кастомного диалога
+
+
+
 class MazeSizeDialog : public QDialog {
 public:
     MazeSizeDialog(QWidget *parent = nullptr) : QDialog(parent) {
@@ -191,16 +193,48 @@ int main(int argc, char** argv) {
     resetBtn->setStyleSheet("font-size: 20px;");
     resetBtn->show();
 
-    QPushButton* generateBtn = new QPushButton("Generate", &window);
-    generateBtn->setGeometry(520, 400, 200, 50);
-    generateBtn->setStyleSheet("font-size: 20px;");
-    generateBtn->show();
+    QPushButton* toFileBtn = new QPushButton("Export", &window);
+    toFileBtn->setGeometry(520, 400, 200, 50);
+    toFileBtn->setStyleSheet("font-size: 20px;");
+    toFileBtn->show();
 
     QPushButton* fromFileBtn = new QPushButton("Import", &window);
     fromFileBtn->setGeometry(520, 340, 200, 50);
     fromFileBtn->setStyleSheet("font-size: 20px;");
     fromFileBtn->show();
 
+    QPushButton* generateBtn = new QPushButton("Generate", &window);
+    generateBtn->setGeometry(520, 280, 200, 50);
+    generateBtn->setStyleSheet("font-size: 20px;");
+    generateBtn->show();
+
+   QObject::connect(generateBtn, &QPushButton::clicked, [&]() {
+        try {
+            MazeSizeDialog dialog(&window);
+            if (dialog.exec() != QDialog::Accepted) return;
+
+            int rows = dialog.rows();
+            int cols = dialog.cols();
+
+            maze.generate(rows, cols);
+            // Пересоздаём виджет сетки
+            grid->setParent(nullptr);
+            delete grid;
+            grid = new GridWidget(maze.rows(), maze.cols(), &window);
+
+            for(int i = 0; i < maze.rows(); i++){
+                for(int j = 0; j < maze.cols(); j++){
+                    grid->getCell(i, j).setRight(maze.get_call(i, j).right);
+                    grid->getCell(i, j).setBottom(maze.get_call(i, j).bottom);
+                }
+            }
+            grid->update();
+
+        } catch (const std::exception& e) {
+            // Показываем пользователю окно с ошибкой
+            QMessageBox::critical(&window, "Ошибка генерации лабиринта", e.what());
+        }
+    });
 
    QObject::connect(fromFileBtn, &QPushButton::clicked, [&]() {
         QString fileName = QFileDialog::getOpenFileName(&window, "Load from file", "", "All files (*.*);;Labyrinth (*.mz);;Text files (*.txt)");
@@ -231,32 +265,9 @@ int main(int argc, char** argv) {
         }
     });
 
-   QObject::connect(generateBtn, &QPushButton::clicked, [&]() {
-        try {
-            MazeSizeDialog dialog(&window);
-            if (dialog.exec() != QDialog::Accepted) return;
 
-            int rows = dialog.rows();
-            int cols = dialog.cols();
+    QObject::connect(toFileBtn, &QPushButton::clicked, [&]() {
 
-            maze.generate(rows, cols);
-            // Пересоздаём виджет сетки
-            grid->setParent(nullptr);
-            delete grid;
-            grid = new GridWidget(maze.rows(), maze.cols(), &window);
-
-            for(int i = 0; i < maze.rows(); i++){
-                for(int j = 0; j < maze.cols(); j++){
-                    grid->getCell(i, j).setRight(maze.get_call(i, j).right);
-                    grid->getCell(i, j).setBottom(maze.get_call(i, j).bottom);
-                }
-            }
-            grid->update();
-
-        } catch (const std::exception& e) {
-            // Показываем пользователю окно с ошибкой
-            QMessageBox::critical(&window, "Ошибка генерации лабиринта", e.what());
-        }
     });
 
 
