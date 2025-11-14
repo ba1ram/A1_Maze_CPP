@@ -78,5 +78,4 @@ public:
 
     void load_from_file(const std::string& fileName);
     void generate(size_t rows, size_t cols);
-    void printMaze();
 };

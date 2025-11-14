@@ -48,31 +48,6 @@ void Maze::load_from_file(const std::string& path) {
         throw std::runtime_error("Invalid data in file: " + path);
 }
 
-void Maze::printMaze() {
-
-    for (size_t i = 0; i < rowCount; i++) {
-        // Левая граница
-        for (size_t j = 0; j < colCount; j++) {
-            // Клетка (всегда "проход" внутри)
-            std::cout << "k" << j%10;
-
-            // Правая граница
-            if (walls[i][j].right) std::cout << "██";
-            else std::cout << "  ";
-        }
-        std::cout << "\n";
-
-        // Нижняя граница строки
-        for (size_t j = 0; j < colCount; j++) {
-            if (walls[i][j].bottom) std::cout << "██";
-            else std::cout << "  ";
-
-            std::cout << "██";
-        }
-        std::cout << "\n";
-    }
-}
-
 void Maze::generate(size_t rows, size_t cols) {
     if (rows <= 0 || rows > 50 || cols <= 0 || cols > 50) 
         throw std::runtime_error("Invalid matrix size");
@@ -126,8 +101,5 @@ void Maze::generate(size_t rows, size_t cols) {
         }
 
     }
-
-    printMaze();
-    
 }
 
