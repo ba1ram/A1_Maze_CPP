@@ -4,8 +4,57 @@
 #include <QtWidgets/QPushButton>
 #include <QtGui/QPainter>
 #include <QtWidgets/QFileDialog>
+#include <QtWidgets/QDialog>
+#include <QtWidgets/QLabel>
+#include <QtWidgets/QSpinBox>
+#include <QtWidgets/QPushButton>
+#include <QtWidgets/QVBoxLayout>
+#include <QtWidgets/QHBoxLayout>
+#include <QtWidgets/QMessageBox>
 #include <vector>
 #include <iostream>
+
+class MazeSizeDialog : public QDialog {
+public:
+    MazeSizeDialog(QWidget *parent = nullptr) : QDialog(parent) {
+        setWindowTitle("Размер лабиринта");
+
+        QVBoxLayout *layout = new QVBoxLayout(this);
+
+        QHBoxLayout *rowsLayout = new QHBoxLayout();
+        rowsLayout->addWidget(new QLabel("Количество строк:"));
+        rowsSpin = new QSpinBox();
+        rowsSpin->setRange(1, 1000);
+        rowsSpin->setValue(10);
+        rowsLayout->addWidget(rowsSpin);
+        layout->addLayout(rowsLayout);
+
+        QHBoxLayout *colsLayout = new QHBoxLayout();
+        colsLayout->addWidget(new QLabel("Количество столбцов:"));
+        colsSpin = new QSpinBox();
+        colsSpin->setRange(1, 1000);
+        colsSpin->setValue(10);
+        colsLayout->addWidget(colsSpin);
+        layout->addLayout(colsLayout);
+
+        QHBoxLayout *buttonsLayout = new QHBoxLayout();
+        QPushButton *okBtn = new QPushButton("OK");
+        QPushButton *cancelBtn = new QPushButton("Cancel");
+        buttonsLayout->addWidget(okBtn);
+        buttonsLayout->addWidget(cancelBtn);
+        layout->addLayout(buttonsLayout);
+
+        connect(okBtn, &QPushButton::clicked, this, &QDialog::accept);
+        connect(cancelBtn, &QPushButton::clicked, this, &QDialog::reject);
+    }
+
+    int rows() const { return rowsSpin->value(); }
+    int cols() const { return colsSpin->value(); }
+
+private:
+    QSpinBox *rowsSpin;
+    QSpinBox *colsSpin;
+};
 
 
 class Cell {
@@ -166,38 +215,13 @@ int main(int argc, char** argv) {
 
    QObject::connect(generateBtn, &QPushButton::clicked, [&]() {
         try {
-            
-            bool ok1 = false;
-            bool ok2 = false;
+            MazeSizeDialog dialog(&window);
+            if (dialog.exec() != QDialog::Accepted) return;
 
-            // Запрос у пользователя количества строк
-            int rows = QInputDialog::getInt(
-                &window,
-                "Размер лабиринта",
-                "Введите количество строк:",
-                10,     // значение по умолчанию
-                1,      // минимальное
-                1000,   // максимальное
-                1,      // шаг
-                &ok1
-            );
+            int rows = dialog.rows();
+            int cols = dialog.cols();
 
-            // Проверяем, нажал ли пользователь Cancel
-            if (!ok1) return;
-
-            // Запрос количества столбцов
-            int cols = QInputDialog::getInt(
-                &window,
-                "Размер лабиринта",
-                "Введите количество столбцов:",
-                10, 1, 1000, 1, &ok2
-            );
-
-            if (!ok2) return;
-
-            // Генерация лабиринта с введёнными размерами
             maze.generate(rows, cols);
-
             // Пересоздаём виджет сетки
             grid->setParent(nullptr);
             delete grid;
