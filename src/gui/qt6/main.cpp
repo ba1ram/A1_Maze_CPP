@@ -267,7 +267,20 @@ int main(int argc, char** argv) {
 
 
     QObject::connect(toFileBtn, &QPushButton::clicked, [&]() {
+        QString fileName = QFileDialog::getSaveFileName(
+            &window,
+            "Save to file",
+            "",
+            "All files (*.*);;Labyrinth (*.mz);;Text files (*.txt)"
+        );
 
+        if (!fileName.isEmpty()) {
+            try {
+                maze.save_to_file(fileName.toStdString());
+            } catch (const std::exception& e) {
+                QMessageBox::critical(&window, "Ошибка сохранения лабиринта", e.what());
+            }
+        }
     });
 
 
