@@ -5,6 +5,7 @@
 #include <list>
 #include <algorithm>
 #include <map>
+#include <set>
 
 Maze::Maze(const std::string& filePath) {
     load_from_file(filePath);
@@ -86,11 +87,10 @@ void Maze::generate(size_t rows, size_t cols) {
 
     DSU sets(rowCount * colCount);
     for(std::size_t r = 0; r < rowCount; r++){
-        std::cout << "--------------" << std::endl;
-        std::cout << "Row number " << r + 1 << std::endl;
         std::map<int, int> countInSet;
+        std::set<int> loweredDown;
 
-
+        // Соединяем по горизонтали
         for(std::size_t c = 0; c < colCount; c++){ 
             int curIndex = c + r * colCount;
             if(c > 0 && sets.find(curIndex - 1) != sets.find(curIndex)){
@@ -102,25 +102,29 @@ void Maze::generate(size_t rows, size_t cols) {
             countInSet[sets.find(curIndex)]++;
         }
 
+        // Соединяем по вртикали
         for(std::size_t c = 0; c < colCount && r < rowCount - 1; c++){ 
             int curIndex = c + r * colCount;
+            if(sets.find(curIndex + colCount) == sets.find(curIndex)) continue;
             bool openFlag = false;
 
-            if(countInSet[sets.find(curIndex)] == 1) openFlag = true;
+            if(countInSet[sets.find(curIndex)] == 1 && loweredDown.count(sets.find(curIndex)) == 0) {
+                openFlag = true;
+            }
             else{
                 openFlag = dist(gen);
+                if(openFlag){
+                    loweredDown.insert(sets.find(curIndex));
+                }
                 countInSet[sets.find(curIndex)]--;
             }
 
-            if(openFlag && sets.find(curIndex + colCount) != sets.find(curIndex)){
+            if(openFlag){
                 sets.set_union(curIndex, curIndex + colCount);
                 walls[r][c].bottom = false;   
             }
         }
 
-        for(const auto& pair : countInSet){
-            std::cout << pair.first << " " << pair.second << std::endl;
-        }
     }
 
     printMaze();
