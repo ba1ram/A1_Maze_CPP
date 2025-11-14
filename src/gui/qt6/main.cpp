@@ -145,7 +145,12 @@ int main(int argc, char** argv) {
     fromFileBtn->setStyleSheet("font-size: 20px;");
     fromFileBtn->show();
 
-    QObject::connect(fromFileBtn, &QPushButton::clicked, [&]() {
+    QPushButton* generateBtn = new QPushButton("Generate", &window);
+    fromFileBtn->setGeometry(520, 340, 200, 50);
+    fromFileBtn->setStyleSheet("font-size: 20px;");
+    fromFileBtn->show();
+
+   QObject::connect(fromFileBtn, &QPushButton::clicked, [&]() {
         QString fileName = QFileDialog::getOpenFileName(&window, "Load from file", "", "All files (*.*);;Labyrinth (*.mz);;Text files (*.txt)");
         if (!fileName.isEmpty()) {
             try {
@@ -174,6 +179,31 @@ int main(int argc, char** argv) {
         }
     });
 
+   QObject::connect(generateBtn, &QPushButton::clicked, [&]() {
+        try {
+            // Попытка загрузки лабиринта
+            maze.generate(10, 10);
+
+            // Пересоздаём виджет сетки
+            grid->setParent(nullptr);
+            delete grid;
+            grid = new GridWidget(maze.rows(), maze.cols(), &window);
+
+            for(int i = 0; i < maze.rows(); i++){
+                for(int j = 0; j < maze.cols(); j++){
+                    grid->getCell(i, j).setRight(maze.get_call(i, j).right);
+                    grid->getCell(i, j).setBottom(maze.get_call(i, j).bottom);
+                }
+            }
+            grid->update();
+
+        } catch (const std::exception& e) {
+            // Показываем пользователю окно с ошибкой
+            QMessageBox::critical(&window, "Ошибка генерации лабиринта", e.what());
+        }
+    });
+
+
     QObject::connect(resetBtn, &QPushButton::clicked, [&]() {
         grid->setParent(nullptr);
         delete grid;
@@ -183,4 +213,5 @@ int main(int argc, char** argv) {
 
     window.show();
     return app.exec();
+
 }
