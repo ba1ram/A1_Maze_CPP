@@ -76,6 +76,7 @@ public:
     CallWalls get_call(size_t r, size_t c);
 
 
-    void load_from_file(const std::string& fileName);
+    void load_from_file(const std::string& path);
+    void save_to_file(const std::string& path);
     void generate(size_t rows, size_t cols);
 };
