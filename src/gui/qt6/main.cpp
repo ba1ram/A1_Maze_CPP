@@ -140,15 +140,16 @@ int main(int argc, char** argv) {
     resetBtn->setStyleSheet("font-size: 20px;");
     resetBtn->show();
 
-    QPushButton* fromFileBtn = new QPushButton("Import", &window);
-    fromFileBtn->setGeometry(520, 400, 200, 50);
-    fromFileBtn->setStyleSheet("font-size: 20px;");
-    fromFileBtn->show();
-
     QPushButton* generateBtn = new QPushButton("Generate", &window);
+    generateBtn->setGeometry(520, 400, 200, 50);
+    generateBtn->setStyleSheet("font-size: 20px;");
+    generateBtn->show();
+
+    QPushButton* fromFileBtn = new QPushButton("Import", &window);
     fromFileBtn->setGeometry(520, 340, 200, 50);
     fromFileBtn->setStyleSheet("font-size: 20px;");
     fromFileBtn->show();
+
 
    QObject::connect(fromFileBtn, &QPushButton::clicked, [&]() {
         QString fileName = QFileDialog::getOpenFileName(&window, "Load from file", "", "All files (*.*);;Labyrinth (*.mz);;Text files (*.txt)");
