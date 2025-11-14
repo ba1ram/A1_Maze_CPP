@@ -4,6 +4,8 @@
 #include <random>
 #include <list>
 #include <algorithm>
+#include <map>
+#include <set>
 
 Maze::Maze(const std::string& filePath) {
     load_from_file(filePath);
@@ -46,37 +48,58 @@ void Maze::load_from_file(const std::string& path) {
         throw std::runtime_error("Invalid data in file: " + path);
 }
 
-void Maze::generate(size_t rows, size_t cols){
-    if(rows <= 0 || rows > 50 || cols <= 0 || cols > 50) 
+void Maze::generate(size_t rows, size_t cols) {
+    if (rows <= 0 || rows > 50 || cols <= 0 || cols > 50) 
         throw std::runtime_error("Invalid matrix size");
 
     rowCount = rows;
     colCount = cols;
-
-    walls.assign(rowCount, std::vector<CallWalls>(colCount));
+    walls.assign(rowCount, std::vector<CallWalls>(colCount, {true, true}));
 
     std::random_device rd;
     std::mt19937 gen(rd());
-    std::uniform_int_distribution<> dist(0, 1);   // bool has_wall = dist(gen);
+    std::uniform_int_distribution<> dist(0, 1);
 
-    for(int i = 0; i < rowCount; i++){
-        UnionFind dsu(colCount);
-        for(int j = 0; j < colCount-1; j++){
-            if(dist(gen)) {
-                walls[i][j].right = false;
-                dsu.unionSet(j, j + 1);
+    DSU sets(rowCount * colCount);
+    for(std::size_t r = 0; r < rowCount; r++){
+        std::map<int, int> countInSet;
+        std::set<int> loweredDown;
+
+        // Соединяем по горизонтали
+        for(std::size_t c = 0; c < colCount; c++){ 
+            int curIndex = c + r * colCount;
+            if(c > 0 && sets.find(curIndex - 1) != sets.find(curIndex)){
+                if(r == rowCount - 1 ||  dist(gen) == true){
+                    sets.set_union(curIndex - 1, curIndex);
+                    walls[r][c - 1].right = false;
+                }
+            }
+            countInSet[sets.find(curIndex)]++;
+        }
+
+        // Соединяем по вртикали
+        for(std::size_t c = 0; c < colCount && r < rowCount - 1; c++){ 
+            int curIndex = c + r * colCount;
+            if(sets.find(curIndex + colCount) == sets.find(curIndex)) continue;
+            bool openFlag = false;
+
+            if(countInSet[sets.find(curIndex)] == 1 && loweredDown.count(sets.find(curIndex)) == 0) {
+                openFlag = true;
+            }
+            else{
+                openFlag = dist(gen);
+                if(openFlag){
+                    loweredDown.insert(sets.find(curIndex));
+                }
+                countInSet[sets.find(curIndex)]--;
+            }
+
+            if(openFlag){
+                sets.set_union(curIndex, curIndex + colCount);
+                walls[r][c].bottom = false;   
             }
         }
 
-        for(int j = 0; j < colCount-1; j++){
-            if(dsu.setSize(j) == 1) walls[i][j].bottom = false;
-        }
-
-
     }
-
-
-
 }
-
 

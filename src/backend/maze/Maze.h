@@ -2,51 +2,64 @@
 #include <stddef.h>
 #include <vector>
 #include <string>
+#include <numeric>
+#include <stdexcept>
+#include <iostream>
 
 struct CallWalls {
-    bool right;
-    bool bottom;
+    bool right = true;
+    bool bottom = true;
 };
 
 
-class UnionFind{
+class DSU {
 public:
-    UnionFind(int n){
+
+    DSU(int n) {
+        if (n < 1) throw std::runtime_error("Initial number of sets cannot be less than 1");
+
         parent.resize(n);
-        size.resize(n, 1);
-        std::iota(parent.begin(), parent.end(), 0);
+        rank.resize(n, 0);
+
+        for (int i = 0; i < n; ++i) {
+            parent[i] = i; 
+        }
+    }
+
+    int find(int elem) {
+        if (elem < 0 || elem >= (int)parent.size())
+            throw std::runtime_error("Out of range");
+
+        if (parent[elem] != elem) {
+            parent[elem] = find(parent[elem]); 
+        }
+        return parent[elem];
     }
 
 
-    int find(int x){
-        if(parent[x] != x)
-            parent[x] = find(parent[x]);
-        return parent[x];
-    }
+    void set_union(int first, int second) {
+        int root1 = find(first);
+        int root2 = find(second);
 
-    void unionSet(int x, int y){
-        x = find(x);
-        y = find(y);
+        if (root1 == root2) return; 
 
-        if(x == y) return;
-            
-        if(size[x] < size[y])
-            std::swap(x, y);
-    
-        parent[y] = x;
-        size[x] += size[y];
-
-
-    }
-
-    int setSize(int x){
-        return size[x];
+        if (rank[root1] < rank[root2]) {
+            parent[root1] = root2;
+        }
+        else if (rank[root1] > rank[root2]) {
+            parent[root2] = root1;
+        }
+        else {
+            parent[root2] = root1;
+            rank[root1]++;
+        }
     }
 
 private:
     std::vector<int> parent;
-    std::vector<int> size;
+    std::vector<int> rank;
 };
+
 
 class Maze {
     size_t rowCount;
