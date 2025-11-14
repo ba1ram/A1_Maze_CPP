@@ -57,5 +57,5 @@ TEST(maze, MazeClassGetCellWrongData){
 
 TEST(maze, MazeClassBEEBBEBEBBEBBBBBBBBBBBBBBBBBB){
     Maze maze;
-    maze.generate(10, 10);
+    maze.generate(50, 50);
 }
