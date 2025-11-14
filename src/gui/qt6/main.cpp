@@ -166,8 +166,37 @@ int main(int argc, char** argv) {
 
    QObject::connect(generateBtn, &QPushButton::clicked, [&]() {
         try {
-            // Попытка загрузки лабиринта
-            maze.generate(10, 10);
+            
+            bool ok1 = false;
+            bool ok2 = false;
+
+            // Запрос у пользователя количества строк
+            int rows = QInputDialog::getInt(
+                &window,
+                "Размер лабиринта",
+                "Введите количество строк:",
+                10,     // значение по умолчанию
+                1,      // минимальное
+                1000,   // максимальное
+                1,      // шаг
+                &ok1
+            );
+
+            // Проверяем, нажал ли пользователь Cancel
+            if (!ok1) return;
+
+            // Запрос количества столбцов
+            int cols = QInputDialog::getInt(
+                &window,
+                "Размер лабиринта",
+                "Введите количество столбцов:",
+                10, 1, 1000, 1, &ok2
+            );
+
+            if (!ok2) return;
+
+            // Генерация лабиринта с введёнными размерами
+            maze.generate(rows, cols);
 
             // Пересоздаём виджет сетки
             grid->setParent(nullptr);
