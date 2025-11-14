@@ -48,6 +48,30 @@ void Maze::load_from_file(const std::string& path) {
         throw std::runtime_error("Invalid data in file: " + path);
 }
 
+void Maze::save_to_file(const std::string& path){
+    if(rowCount == 0 || colCount == 0 || walls.size() == 0) throw std::runtime_error("There is no active maze to save");
+    std::ofstream file(path);
+
+    if(!file.is_open()) throw std::runtime_error("Failed to open/create file: " + path);
+
+    file << rowCount << " " << colCount << std::endl;
+    
+    for(std::size_t r = 0; r < rowCount; r++){
+        for(std::size_t c = 0; c < colCount; c++){
+            file << (int)walls[r][c].right << " ";
+        }
+        file << std::endl;
+    }
+    file << std::endl;
+
+    for(std::size_t r = 0; r < rowCount; r++){
+        for(std::size_t c = 0; c < colCount; c++){
+            file << (int)walls[r][c].bottom << " ";
+        }
+        file << std::endl;
+    }
+}
+
 void Maze::generate(size_t rows, size_t cols) {
     if (rows <= 0 || rows > 50 || cols <= 0 || cols > 50) 
         throw std::runtime_error("Invalid matrix size");

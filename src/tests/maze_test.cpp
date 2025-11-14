@@ -62,6 +62,16 @@ TEST(maze, MazeClassWrongSizeGenerate){
     EXPECT_ANY_THROW(maze.generate(0, 0));
 }
 
+TEST(maze, MazeClassWrongSaveToFile){
+    Maze maze;
+    EXPECT_ANY_THROW(maze.save_to_file("./fixtures/MazeSave1.mz"));
+}
+
+TEST(maze, MazeClassCorrectSaveToFile){
+    Maze maze("./fixtures/Maze4x4.mz");
+    EXPECT_NO_THROW(maze.save_to_file("./fixtures/MazeSave1.mz"));
+}
+
 TEST(maze, MazeClassCorrectGenerate){
     Maze maze;
     maze.generate(20, 20);
