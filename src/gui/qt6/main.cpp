@@ -20,23 +20,23 @@
 class MazeSizeDialog : public QDialog {
 public:
     MazeSizeDialog(QWidget *parent = nullptr) : QDialog(parent) {
-        setWindowTitle("Размер лабиринта");
+        setWindowTitle("Maze size");
 
         QVBoxLayout *layout = new QVBoxLayout(this);
 
         QHBoxLayout *rowsLayout = new QHBoxLayout();
-        rowsLayout->addWidget(new QLabel("Количество строк:"));
+        rowsLayout->addWidget(new QLabel("Rows count:"));
         rowsSpin = new QSpinBox();
         rowsSpin->setRange(1, 1000);
-        rowsSpin->setValue(10);
+        rowsSpin->setValue(20);
         rowsLayout->addWidget(rowsSpin);
         layout->addLayout(rowsLayout);
 
         QHBoxLayout *colsLayout = new QHBoxLayout();
-        colsLayout->addWidget(new QLabel("Количество столбцов:"));
+        colsLayout->addWidget(new QLabel("Columns count:"));
         colsSpin = new QSpinBox();
         colsSpin->setRange(1, 1000);
-        colsSpin->setValue(10);
+        colsSpin->setValue(20);
         colsLayout->addWidget(colsSpin);
         layout->addLayout(colsLayout);
 
@@ -57,6 +57,82 @@ public:
 private:
     QSpinBox *rowsSpin;
     QSpinBox *colsSpin;
+};
+
+class MazeSolvingDialog : public QDialog {
+public:
+    MazeSolvingDialog(QWidget *parent = nullptr) : QDialog(parent) {
+        setWindowTitle("Solving");
+
+        QVBoxLayout *mainLayout = new QVBoxLayout(this);
+
+
+        QLabel *startLabel = new QLabel("Start point");
+        startLabel->setStyleSheet("font-weight: bold; margin-top: 5px;");
+        mainLayout->addWidget(startLabel);
+
+        QHBoxLayout *startRowLayout = new QHBoxLayout();
+        startRowLayout->addWidget(new QLabel("Row:"));
+        startRowSpin = new QSpinBox();
+        startRowSpin->setRange(1, 1000);
+        startRowSpin->setValue(1);
+        startRowLayout->addWidget(startRowSpin);
+        mainLayout->addLayout(startRowLayout);
+
+        QHBoxLayout *startColLayout = new QHBoxLayout();
+        startColLayout->addWidget(new QLabel("Column:"));
+        startColSpin = new QSpinBox();
+        startColSpin->setRange(1, 1000);
+        startColSpin->setValue(1);
+        startColLayout->addWidget(startColSpin);
+        mainLayout->addLayout(startColLayout);
+
+
+        QLabel *endLabel = new QLabel("End point");
+        endLabel->setStyleSheet("font-weight: bold; margin-top: 10px;");
+        mainLayout->addWidget(endLabel);
+
+        QHBoxLayout *endRowLayout = new QHBoxLayout();
+        endRowLayout->addWidget(new QLabel("Row:"));
+        endRowSpin = new QSpinBox();
+        endRowSpin->setRange(1, 1000);
+        endRowSpin->setValue(20);
+        endRowLayout->addWidget(endRowSpin);
+        mainLayout->addLayout(endRowLayout);
+
+        QHBoxLayout *endColLayout = new QHBoxLayout();
+        endColLayout->addWidget(new QLabel("Column:"));
+        endColSpin = new QSpinBox();
+        endColSpin->setRange(1, 1000);
+        endColSpin->setValue(20);
+        endColLayout->addWidget(endColSpin);
+        mainLayout->addLayout(endColLayout);
+
+
+        QHBoxLayout *buttonsLayout = new QHBoxLayout();
+        QPushButton *okBtn = new QPushButton("OK");
+        QPushButton *cancelBtn = new QPushButton("Cancel");
+
+        buttonsLayout->addWidget(okBtn);
+        buttonsLayout->addWidget(cancelBtn);
+
+        mainLayout->addLayout(buttonsLayout);
+
+        connect(okBtn, &QPushButton::clicked, this, &QDialog::accept);
+        connect(cancelBtn, &QPushButton::clicked, this, &QDialog::reject);
+    }
+
+    // Getters
+    int startRow() const { return startRowSpin->value(); }
+    int startCol() const { return startColSpin->value(); }
+    int endRow()   const { return endRowSpin->value(); }
+    int endCol()   const { return endColSpin->value(); }
+
+private:
+    QSpinBox *startRowSpin;
+    QSpinBox *startColSpin;
+    QSpinBox *endRowSpin;
+    QSpinBox *endColSpin;
 };
 
 
@@ -186,8 +262,13 @@ int main(int argc, char** argv) {
     fromFileBtn->setStyleSheet("font-size: 20px;");
     fromFileBtn->show();
 
+    QPushButton* solvingBtn = new QPushButton("Solving", &window);
+    solvingBtn->setGeometry(520, 280, 200, 50);
+    solvingBtn->setStyleSheet("font-size: 20px;");
+    solvingBtn->show();
+
     QPushButton* generateBtn = new QPushButton("Generate", &window);
-    generateBtn->setGeometry(520, 280, 200, 50);
+    generateBtn->setGeometry(520, 220, 200, 50);
     generateBtn->setStyleSheet("font-size: 20px;");
     generateBtn->show();
 
@@ -216,6 +297,20 @@ int main(int argc, char** argv) {
         } catch (const std::exception& e) {
             // Показываем пользователю окно с ошибкой
             QMessageBox::critical(&window, "Ошибка генерации лабиринта", e.what());
+        }
+    });
+
+   QObject::connect(solvingBtn, &QPushButton::clicked, [&]() {
+        try {
+            MazeSolvingDialog dialog(&window);
+            if (dialog.exec() != QDialog::Accepted) return;
+
+            auto path = maze.bfs_solving({dialog.startRow(), dialog.startCol()}, {dialog.endRow(), dialog.endCol()});
+            
+
+        } catch (const std::exception& e) {
+            // Показываем пользователю окно с ошибкой
+            QMessageBox::critical(&window, "Ошибка решения лабиринта", e.what());
         }
     });
 
