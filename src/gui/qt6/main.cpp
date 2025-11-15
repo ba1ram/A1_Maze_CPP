@@ -201,6 +201,24 @@ public:
         return m_cells[row][col];
     }
 
+    void setRowsCols(int rows, int cols) {
+        m_rows = rows;
+        m_cols = cols;
+
+        m_cells.clear();
+        for (int i = 0; i < m_rows; ++i) {
+            std::vector<Cell> rowCells;
+            for (int j = 0; j < m_cols; ++j) {
+                rowCells.emplace_back(i, j);
+            }
+            m_cells.push_back(rowCells);
+        }
+    }
+
+    void setPath(const std::vector<std::pair<int,int>>& path) {
+        m_path = path;
+        update();
+    }
 protected:
     void paintEvent(QPaintEvent* event) override {
         Q_UNUSED(event);
@@ -209,8 +227,8 @@ protected:
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
 
-        int cellWidth = width() / m_cols;
-        int cellHeight = height() / m_rows;
+        int cellWidth = (m_cols > 0) ? width() / m_cols : width();
+        int cellHeight = (m_rows > 0) ? height() / m_rows : height();
 
         QPen pen(Qt::black);
         pen.setWidth(2);
@@ -228,16 +246,36 @@ protected:
                 if (cell.hasRight()) painter.drawLine(x + cellWidth, y, x + cellWidth, y + cellHeight);
             }
         }
+        if (!m_path.empty()) {
+            QPen pathPen(Qt::red);
+            pathPen.setWidth(2);
+            painter.setPen(pathPen);
+
+            for (size_t i = 1; i < m_path.size(); ++i) {
+                auto [r1, c1] = m_path[i - 1];
+                auto [r2, c2] = m_path[i];
+
+                int x1 = c1 * cellWidth + cellWidth / 2;
+                int y1 = r1 * cellHeight + cellHeight / 2;
+                int x2 = c2 * cellWidth + cellWidth / 2;
+                int y2 = r2 * cellHeight + cellHeight / 2;
+
+                painter.drawLine(x1, y1, x2, y2);
+            }
+        }
     }
 
 private:
     int m_rows = 0;
     int m_cols = 0;
     std::vector<std::vector<Cell>> m_cells;
+    std::vector<std::pair<int,int>> m_path;
 };
 
 int main(int argc, char** argv) {
     QApplication app(argc, argv);
+
+    Maze maze;
 
     QWidget window;
     window.setWindowTitle("Maze");
@@ -305,12 +343,15 @@ int main(int argc, char** argv) {
             MazeSolvingDialog dialog(&window);
             if (dialog.exec() != QDialog::Accepted) return;
 
-            auto path = maze.bfs_solving({dialog.startRow(), dialog.startCol()}, {dialog.endRow(), dialog.endCol()});
+            auto path = maze.bfs_solving({dialog.startRow(), dialog.startCol()},
+                                         {dialog.endRow(), dialog.endCol()});
+
+            grid->setPath(path);
             
-            std::cout << "Solving:" << std::endl;
-            for(auto item : path){
-                std::cout << item.first << " " << item.second << std::endl;
-            }
+            // std::cout << "Solving:" << std::endl;
+            // for(auto item : path){
+            //     std::cout << item.first << " " << item.second << std::endl;
+            // }
 
         } catch (const std::exception& e) {
             // Показываем пользователю окно с ошибкой
