@@ -129,8 +129,8 @@ void Maze::generate(size_t rows, size_t cols) {
 }
 
 std::vector<std::pair<int, int>> Maze::bfs_solving(std::pair<int, int> start, std::pair<int, int> end){
-    if (start.first < 0 || start.first >= (int)rowCount) throw std::runtime_error("Incorrect coordinates of the starting point");
-    if (start.second < 0 || start.second >= (int)colCount) throw std::runtime_error("Incorrect coordinates of the ending point");
+    if (start.first < 0 || start.first >= (int)rowCount || start.second < 0 || start.second >= (int)colCount) throw std::runtime_error("Incorrect coordinates of the starting point");
+    if (end.first < 0 || end.first >= (int)rowCount || end.second < 0 || end.second >= (int)colCount) throw std::runtime_error("Incorrect coordinates of the ending point");
     if (start == end) throw std::runtime_error("The start and end points cannot coincide");
     // Кинуть исключение если координаты за пределами матрица или равны друг другу
     std::vector<std::pair<int, int>> path = {};
