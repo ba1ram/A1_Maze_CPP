@@ -74,16 +74,16 @@ public:
         QHBoxLayout *startRowLayout = new QHBoxLayout();
         startRowLayout->addWidget(new QLabel("Row:"));
         startRowSpin = new QSpinBox();
-        startRowSpin->setRange(1, 1000);
-        startRowSpin->setValue(1);
+        startRowSpin->setRange(0, 1000);
+        startRowSpin->setValue(0);
         startRowLayout->addWidget(startRowSpin);
         mainLayout->addLayout(startRowLayout);
 
         QHBoxLayout *startColLayout = new QHBoxLayout();
         startColLayout->addWidget(new QLabel("Column:"));
         startColSpin = new QSpinBox();
-        startColSpin->setRange(1, 1000);
-        startColSpin->setValue(1);
+        startColSpin->setRange(0, 1000);
+        startColSpin->setValue(0);
         startColLayout->addWidget(startColSpin);
         mainLayout->addLayout(startColLayout);
 
@@ -95,16 +95,16 @@ public:
         QHBoxLayout *endRowLayout = new QHBoxLayout();
         endRowLayout->addWidget(new QLabel("Row:"));
         endRowSpin = new QSpinBox();
-        endRowSpin->setRange(1, 1000);
-        endRowSpin->setValue(20);
+        endRowSpin->setRange(0, 1000);
+        endRowSpin->setValue(1);
         endRowLayout->addWidget(endRowSpin);
         mainLayout->addLayout(endRowLayout);
 
         QHBoxLayout *endColLayout = new QHBoxLayout();
         endColLayout->addWidget(new QLabel("Column:"));
         endColSpin = new QSpinBox();
-        endColSpin->setRange(1, 1000);
-        endColSpin->setValue(20);
+        endColSpin->setRange(0, 1000);
+        endColSpin->setValue(1);
         endColLayout->addWidget(endColSpin);
         mainLayout->addLayout(endColLayout);
 
@@ -307,6 +307,10 @@ int main(int argc, char** argv) {
 
             auto path = maze.bfs_solving({dialog.startRow(), dialog.startCol()}, {dialog.endRow(), dialog.endCol()});
             
+            std::cout << "Solving:" << std::endl;
+            for(auto item : path){
+                std::cout << item.first << " " << item.second << std::endl;
+            }
 
         } catch (const std::exception& e) {
             // Показываем пользователю окно с ошибкой
@@ -317,9 +321,7 @@ int main(int argc, char** argv) {
    QObject::connect(fromFileBtn, &QPushButton::clicked, [&]() {
         QString fileName = QFileDialog::getOpenFileName(&window, "Load from file", "", "All files (*.*);;Labyrinth (*.mz);;Text files (*.txt)");
         if (!fileName.isEmpty()) {
-            try {
-                std::cout << "Выбран файл: " << fileName.toStdString() << std::endl;
-                
+            try {               
                 // Попытка загрузки лабиринта
                 maze.load_from_file(fileName.toStdString());
 
