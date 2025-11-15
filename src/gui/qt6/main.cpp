@@ -216,6 +216,11 @@ public:
             m_cells.push_back(rowCells);
         }
     }
+
+    void setPath(const std::vector<std::pair<int,int>>& path) {
+        m_path = path;
+        update();
+    }
 protected:
     void paintEvent(QPaintEvent* event) override {
         Q_UNUSED(event);
@@ -243,12 +248,30 @@ protected:
                 if (cell.hasRight()) painter.drawLine(x + cellWidth, y, x + cellWidth, y + cellHeight);
             }
         }
+        if (!m_path.empty()) {
+            QPen pathPen(Qt::red);
+            pathPen.setWidth(2);
+            painter.setPen(pathPen);
+
+            for (size_t i = 1; i < m_path.size(); ++i) {
+                auto [r1, c1] = m_path[i - 1];
+                auto [r2, c2] = m_path[i];
+
+                int x1 = c1 * cellWidth + cellWidth / 2;
+                int y1 = r1 * cellHeight + cellHeight / 2;
+                int x2 = c2 * cellWidth + cellWidth / 2;
+                int y2 = r2 * cellHeight + cellHeight / 2;
+
+                painter.drawLine(x1, y1, x2, y2);
+            }
+        }
     }
 
 private:
     int m_rows = 0;
     int m_cols = 0;
     std::vector<std::vector<Cell>> m_cells;
+    std::vector<std::pair<int,int>> m_path;
 };
 
 int main(int argc, char** argv) {
@@ -322,12 +345,15 @@ int main(int argc, char** argv) {
             MazeSolvingDialog dialog(&window);
             if (dialog.exec() != QDialog::Accepted) return;
 
-            auto path = maze.bfs_solving({dialog.startRow(), dialog.startCol()}, {dialog.endRow(), dialog.endCol()});
+            auto path = maze.bfs_solving({dialog.startRow(), dialog.startCol()},
+                                         {dialog.endRow(), dialog.endCol()});
+
+            grid->setPath(path);
             
-            std::cout << "Solving:" << std::endl;
-            for(auto item : path){
-                std::cout << item.first << " " << item.second << std::endl;
-            }
+            // std::cout << "Solving:" << std::endl;
+            // for(auto item : path){
+            //     std::cout << item.first << " " << item.second << std::endl;
+            // }
 
         } catch (const std::exception& e) {
             // Показываем пользователю окно с ошибкой
