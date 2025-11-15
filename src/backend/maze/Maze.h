@@ -79,4 +79,5 @@ public:
     void load_from_file(const std::string& path);
     void save_to_file(const std::string& path);
     void generate(size_t rows, size_t cols);
+    std::vector<std::pair<int, int>> bfs_solving(std::pair<int, int> start, std::pair<int, int> end);
 };

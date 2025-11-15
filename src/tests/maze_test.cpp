@@ -139,3 +139,11 @@ TEST(maze, MazeClassCorrectGenerate){
     EXPECT_EQ(visitedCount, total) << "Maze is not fully connected!";
     EXPECT_EQ(edgesCount, total - 1) << "Maze contains cycles!";
 }
+
+// TEST(maze, MazeClassBFSSolvingCorrectTest){
+//     Maze maze("./fixtures/Maze4x4.mz");
+//     auto path = maze.bfs_solving({0, 0}, {3, 3});
+//     for(auto itm : path){
+//         std::cout << itm.first << " " << itm.second << std::endl;
+//     }
+// }

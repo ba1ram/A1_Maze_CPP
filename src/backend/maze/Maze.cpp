@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <map>
 #include <set>
+#include <queue>
 
 Maze::Maze(const std::string& filePath) {
     load_from_file(filePath);
@@ -127,3 +128,67 @@ void Maze::generate(size_t rows, size_t cols) {
     }
 }
 
+std::vector<std::pair<int, int>> Maze::bfs_solving(std::pair<int, int> start, std::pair<int, int> end){
+    if (start.first < 0 || start.first >= (int)rowCount) throw std::runtime_error("Incorrect coordinates of the starting point");
+    if (start.second < 0 || start.second >= (int)colCount) throw std::runtime_error("Incorrect coordinates of the ending point");
+    if (start == end) throw std::runtime_error("The start and end points cannot coincide");
+    // Кинуть исключение если координаты за пределами матрица или равны друг другу
+    std::vector<std::pair<int, int>> path = {};
+
+    std::queue<std::pair<int, int>> cells;
+    cells.push(start);
+
+    std::vector<std::vector<bool>> visited(rowCount, std::vector<bool>(colCount, false));
+    visited[start.first][start.second] = true;
+
+    std::vector<std::vector<std::pair<int, int>>> parent(rowCount, std::vector<std::pair<int,int>>(colCount, {-1, -1}));
+
+    std::pair<int, int> current;
+    while(!cells.empty()){
+        current = cells.front();
+        cells.pop();
+        if(current == end) break;
+
+        if(current.second + 1 < (int)colCount && walls[current.first][current.second].right == false){
+            if(visited[current.first][current.second + 1] == false){
+                visited[current.first][current.second + 1] = true;
+                parent[current.first][current.second + 1] = current;
+                cells.push({current.first, current.second + 1});
+            }
+        }
+        if(current.first + 1 < (int)rowCount && walls[current.first][current.second].bottom == false){
+            if(visited[current.first + 1][current.second] == false){
+                visited[current.first + 1][current.second] = true;
+                parent[current.first + 1][current.second] = current;
+                cells.push({current.first + 1, current.second});
+            }
+        }
+        if(current.first > 0 && walls[current.first - 1][current.second].bottom == false){
+            if(visited[current.first - 1][current.second] == false){
+                visited[current.first - 1][current.second] = true;
+                parent[current.first - 1][current.second] = current;
+                cells.push({current.first - 1, current.second});
+            }
+        }
+        if(current.second > 0 && walls[current.first][current.second - 1].right == false){
+            if(visited[current.first][current.second - 1] == false){
+                visited[current.first][current.second - 1] = true;
+                parent[current.first][current.second - 1] = current;
+                cells.push({current.first, current.second - 1});
+            }
+        }
+    }
+
+    if (parent[end.first][end.second] == std::pair{-1,-1}) 
+        return {};
+
+    current = end;
+    while(current != start){
+        path.push_back(current);
+        current = parent[current.first][current.second];
+    }
+
+    path.push_back(start);
+    std::reverse(path.begin(), path.end());
+    return path;
+}
