@@ -71,38 +71,51 @@ void Cave::generate(std::size_t rows, std::size_t cols, int chance) {
     }
 }
 
-void Cave::cellular_iteration(int birth, int death){
-    if(birth < 0 || birth > 7) throw std::runtime_error("\"birth\" must have a value between 0 and 7");
-    if(death < 0 || death > 7) throw std::runtime_error("\"death\" must have a value between 0 and 7");
+void Cave::cellular_iteration(int birth, int death) {
+    if (birth < 0 || birth > 7) 
+        throw std::runtime_error("\"birth\" must have a value between 0 and 7");
+    if (death < 0 || death > 7) 
+        throw std::runtime_error("\"death\" must have a value between 0 and 7");
 
-    for(std::size_t r = 0; r < rowCount; r++){
-        for(std::size_t c = 0; c < colCount; c++){ 
-            if(cells[r][c]){
-                int helfCount = 0;
-                if(r == 0 || cells[r - 1][c]) helfCount++;
-                if((r == 0 && c == colCount - 1) || cells[r - 1][c + 1]) helfCount++;
-                if(c == colCount - 1 || cells[r][c + 1]) helfCount++;
-                if((r == rowCount - 1 && c == colCount - 1) || cells[r + 1][c + 1]) helfCount++;
-                if(r == rowCount - 1 || cells[r + 1][c]) helfCount++;
-                if((r == rowCount - 1 && c == 0) || cells[r + 1][c - 1]) helfCount++;
-                if(c == 0 || cells[r][c - 1]) helfCount++;
-                if((r == 0 && c == 0) || cells[r - 1][c - 1]) helfCount++;
+    std::vector<std::vector<bool>> new_cells = cells;
 
-                if(helfCount < death) cells[r][c] = false;
-            }
-            else{
-                int deathCount = 0;
-                if(r == 0 || cells[r - 1][c]) deathCount++;
-                if((r == 0 && c == colCount - 1) || cells[r - 1][c + 1]) deathCount++;
-                if(c == colCount - 1 || cells[r][c + 1]) deathCount++;
-                if((r == rowCount - 1 && c == colCount - 1) || cells[r + 1][c + 1]) deathCount++;
-                if(r == rowCount - 1 || cells[r + 1][c]) deathCount++;
-                if((r == rowCount - 1 && c == 0) || cells[r + 1][c - 1]) deathCount++;
-                if(c == 0 || cells[r][c - 1]) deathCount++;
-                if((r == 0 && c == 0) || cells[r - 1][c - 1]) deathCount++;
-
-                if(deathCount > birth) cells[r][c] = true;
+    for (std::size_t r = 0; r < rowCount; r++) {
+        for (std::size_t c = 0; c < colCount; c++) {
+            int alive_neighbors = count_alive_neighbors(r, c);
+            
+            if (cells[r][c]) { 
+                if (alive_neighbors < death) {
+                    new_cells[r][c] = false;
+                }
+   
+            } else {
+                if (alive_neighbors > birth) {
+                    new_cells[r][c] = true; 
+                }
+               
             }
         }
     }
+    cells = std::move(new_cells);
+}
+
+int Cave::count_alive_neighbors(std::size_t row, std::size_t col) const {
+    int count = 0;
+    
+    for (int dr = -1; dr <= 1; dr++) {
+        for (int dc = -1; dc <= 1; dc++) {
+            if (dr == 0 && dc == 0) continue;
+            
+            int nr = row + dr;
+            int nc = col + dc;
+            
+            if (nr < 0 || nc < 0 || nr >= static_cast<int>(rowCount) || nc >= static_cast<int>(colCount)) {
+                count++;
+            } else if (cells[nr][nc]) {
+                count++;
+            }
+        }
+    }
+    
+    return count;
 }

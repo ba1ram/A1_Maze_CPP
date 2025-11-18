@@ -19,5 +19,6 @@ public:
     void load_from_file(const std::string& path);
     void save_to_file(const std::string& path);
     void generate(std::size_t rows, std::size_t cols, int chance );
+    int count_alive_neighbors(std::size_t row, std::size_t col) const;
     void cellular_iteration(int birth, int death);
 };
