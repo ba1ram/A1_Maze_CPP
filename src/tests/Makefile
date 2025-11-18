@@ -2,7 +2,7 @@ CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Werror -Wextra -pthread
 INCLUDES = -I../backend/
 
-SRCS = maze_test.cpp
+SRCS = maze_test.cpp cave_test.cpp
 OBJS = $(SRCS:.cpp=.o)
 
 # --- Обычная сборка тестов ---
