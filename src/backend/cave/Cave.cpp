@@ -33,23 +33,6 @@ void Cave::load_from_file(const std::string& path) {
         throw std::runtime_error("Invalid data in file: " + path);
 }
 
-
-void Cave::save_to_file(const std::string& path){
-    if(rowCount == 0 || colCount == 0 || cells.size() == 0) throw std::runtime_error("There is no active maze to save");
-    std::ofstream file(path);
-
-    if(!file.is_open()) throw std::runtime_error("Failed to open/create file: " + path);
-
-    file << rowCount << " " << colCount << std::endl;
-    
-    for(std::size_t r = 0; r < rowCount; r++){
-        for(std::size_t c = 0; c < colCount; c++){
-            file << (int)cells[r][c] << " ";
-        }
-        file << std::endl;
-    }
-}
-
 void Cave::generate(std::size_t rows, std::size_t cols, int chance) {
     if (rows <= 0 || rows > 50 || cols <= 0 || cols > 50) 
         throw std::runtime_error("Invalid matrix size");
