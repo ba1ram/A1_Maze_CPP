@@ -1,7 +1,7 @@
 CXX := g++
 CXXFLAGS := -std=c++20 -Wall -Werror -Wextra
 
-SRCS := $(wildcard ./maze/*.cpp)
+SRCS := $(wildcard ./maze/*.cpp ./cave/*.cpp)
 OBJS := $(SRCS:.cpp=.o)
 
 TARGET := liba1_maze.a
@@ -33,4 +33,5 @@ $(TARGET_COVERAGE): $(OBJS_COVERAGE)
 clean:
 	rm -f $(TARGET) $(OBJS) $(TARGET_COVERAGE) $(OBJS_COVERAGE)
 	rm -f ./maze/*.gcov.gcno ./maze/*.gcov.gcda
+	rm -f ./cave/*.gcov.gcno ./cave/*.gcov.gcda
 
