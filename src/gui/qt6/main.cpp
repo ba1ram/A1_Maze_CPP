@@ -497,6 +497,16 @@ int main(int argc, char** argv) {
     generateBtn->setStyleSheet("font-size: 20px;");
     generateBtn->show();
 
+    QPushButton* autoBtn = new QPushButton("▶", &window); // ⏹ ⏸ ⏭ 🔁
+    autoBtn->setGeometry(520, 180, 100, 50);
+    autoBtn->setStyleSheet("font-size: 20px;");
+    autoBtn->show();
+
+    QPushButton* nextBtn = new QPushButton("⏭", &window);
+    nextBtn->setGeometry(620, 180, 100, 50);
+    nextBtn->setStyleSheet("font-size: 20px;");
+    nextBtn->show();
+
     auto updateMode = [&](int index) {
         if (index == 0) { // Maze mode
             generateBtn->setGeometry(520, 220, 200, 50);
