@@ -13,6 +13,8 @@
 #include <QtWidgets/QMessageBox>
 #include <QtWidgets/QComboBox>
 #include <QtWidgets/QStackedWidget>
+#include <QtWidgets/QInputDialog>
+#include <QtCore/QTimer>
 #include <vector>
 #include <iostream>
 #include "../../backend/A1_Maze.h"
@@ -498,14 +500,14 @@ int main(int argc, char** argv) {
     generateBtn->show();
 
     QPushButton* autoBtn = new QPushButton(&window);
-    autoBtn->setGeometry(520, 160, 100, 50);
+    autoBtn->setGeometry(520, 280, 100, 50);
     autoBtn->setIcon(QApplication::style()->standardIcon(QStyle::SP_MediaPlay));
     autoBtn->setText("Auto");
     autoBtn->setStyleSheet("font-size: 16px; padding: 5px;");
     autoBtn->show();
 
     QPushButton* nextBtn = new QPushButton(&window);
-    nextBtn->setGeometry(620, 160, 100, 50);
+    nextBtn->setGeometry(620, 280, 100, 50);
     nextBtn->setIcon(QApplication::style()->standardIcon(QStyle::SP_ArrowRight));
     nextBtn->setText("Next");
     nextBtn->setStyleSheet("font-size: 16px; padding: 5px;");
@@ -513,11 +515,15 @@ int main(int argc, char** argv) {
 
     auto updateMode = [&](int index) {
         if (index == 0) { // Maze mode
+            autoBtn->setVisible(false);
+            nextBtn->setVisible(false);
             generateBtn->setGeometry(520, 220, 200, 50);
             solvingBtn->setVisible(true);
             fromFileBtn->setGeometry(520, 340, 200, 50);
             toFileBtn->setVisible(true);
         } else { // Cave mode
+            autoBtn->setVisible(true);
+            nextBtn->setVisible(true);
             generateBtn->setGeometry(520, 340, 200, 50);
             solvingBtn->setVisible(false);
             fromFileBtn->setGeometry(520, 400, 200, 50);
@@ -532,6 +538,57 @@ int main(int argc, char** argv) {
                          updateMode(index);
                      });
     updateMode(0);
+
+    QTimer* messageTimer = new QTimer(&window);
+    QObject::connect(messageTimer, &QTimer::timeout, [&]() {
+        cave.cellular_iteration();
+        for(int i = 0; i < cave.rows(); i++){
+            for(int j = 0; j < cave.cols(); j++){
+                caveWidget->set_cell(i, j, cave.get_call(i, j));
+            }
+        }
+        caveWidget->update();
+    });
+    
+    QObject::connect(autoBtn, &QPushButton::clicked, [&]() {
+        if (messageTimer->isActive()) {
+            // Если таймер уже запущен - останавливаем
+            messageTimer->stop();
+            autoBtn->setIcon(QApplication::style()->standardIcon(QStyle::SP_MediaPlay));
+            autoBtn->setText(" Auto"); // Текст с пробелом для выравнивания
+            return;
+        }
+        
+        bool ok;
+        int value = QInputDialog::getInt(&window, 
+            "Frequency", 
+            "How many milliseconds does one step take:", 
+            1000,     // значение по умолчанию
+            1,        // минимум
+            10000,    // максимум
+            50,       // шаг
+            &ok
+        );
+        if (!ok) {
+            resetBtn->click();
+            return;
+        }
+        
+        messageTimer->start(value);
+        autoBtn->setIcon(QApplication::style()->standardIcon(QStyle::SP_MediaStop));
+        autoBtn->setText(" Stop"); // Текст с пробелом для выравнивания
+        caveWidget->update();
+    });
+
+    QObject::connect(nextBtn, &QPushButton::clicked, [&]() {
+        cave.cellular_iteration();
+        for(int i = 0; i < cave.rows(); i++){
+            for(int j = 0; j < cave.cols(); j++){
+                caveWidget->set_cell(i, j, cave.get_call(i, j));
+            }
+        }
+        caveWidget->update();
+    });
 
     QObject::connect(generateBtn, &QPushButton::clicked, [&]() {
         if (modeCombo->currentIndex() == 0) {
