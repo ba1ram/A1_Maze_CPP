@@ -497,14 +497,18 @@ int main(int argc, char** argv) {
     generateBtn->setStyleSheet("font-size: 20px;");
     generateBtn->show();
 
-    QPushButton* autoBtn = new QPushButton("▶", &window); // ⏹ ⏸ ⏭ 🔁
-    autoBtn->setGeometry(520, 180, 100, 50);
-    autoBtn->setStyleSheet("font-size: 20px;");
+    QPushButton* autoBtn = new QPushButton(&window);
+    autoBtn->setGeometry(520, 160, 100, 50);
+    autoBtn->setIcon(QApplication::style()->standardIcon(QStyle::SP_MediaPlay));
+    autoBtn->setText("Auto");
+    autoBtn->setStyleSheet("font-size: 16px; padding: 5px;");
     autoBtn->show();
 
-    QPushButton* nextBtn = new QPushButton("⏭", &window);
-    nextBtn->setGeometry(620, 180, 100, 50);
-    nextBtn->setStyleSheet("font-size: 20px;");
+    QPushButton* nextBtn = new QPushButton(&window);
+    nextBtn->setGeometry(620, 160, 100, 50);
+    nextBtn->setIcon(QApplication::style()->standardIcon(QStyle::SP_ArrowRight));
+    nextBtn->setText("Next");
+    nextBtn->setStyleSheet("font-size: 16px; padding: 5px;");
     nextBtn->show();
 
     auto updateMode = [&](int index) {
