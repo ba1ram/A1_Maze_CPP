@@ -722,6 +722,12 @@ int main(int argc, char** argv) {
                 }
             }
         }else {
+            if (messageTimer->isActive()) {
+                // Если таймер уже запущен - останавливаем
+                messageTimer->stop();
+                autoBtn->setIcon(QApplication::style()->standardIcon(QStyle::SP_MediaPlay));
+                autoBtn->setText(" Auto"); // Текст с пробелом для выравнивания
+            }
             QString fileName = QFileDialog::getOpenFileName(&window, "Load from file", "", "Cave (*.cv);;");
             if (!fileName.isEmpty()) {
                 try { 
@@ -772,6 +778,7 @@ int main(int argc, char** argv) {
 
 
     QObject::connect(resetBtn, &QPushButton::clicked, [&]() {
+        cave.release();
         grid->setParent(nullptr);
         caveWidget->setParent(nullptr);
         delete grid;
