@@ -69,13 +69,16 @@ TEST(cave, CaveClassCorrectSizeGenerate){
 TEST(cave, CaveClassWrongIterateTest){
     Cave cave;
     cave.generate(10, 10, 45);
-    EXPECT_ANY_THROW(cave.cellular_iteration(-1, 5));
-    EXPECT_ANY_THROW(cave.cellular_iteration(5, 8));
+    EXPECT_ANY_THROW(cave.set_birth(-1));
+    EXPECT_ANY_THROW(cave.set_death(8));
+    EXPECT_NO_THROW(cave.cellular_iteration());
 }
 
 TEST(cave, CaveClassIterateTest){
     Cave cave;
     cave.generate(10, 10, 45);
-    EXPECT_NO_THROW(cave.cellular_iteration(0, 7));
+    EXPECT_NO_THROW(cave.set_birth(3));
+    EXPECT_NO_THROW(cave.set_death(5));
+    EXPECT_NO_THROW(cave.cellular_iteration());
 
 }
