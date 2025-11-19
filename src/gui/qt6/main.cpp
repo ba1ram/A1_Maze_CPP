@@ -189,6 +189,47 @@ private:
     QSpinBox *chanceSpin;
 };
 
+class CaveBirthAndDeathDialog : public QDialog {
+public:
+    CaveBirthAndDeathDialog(QWidget *parent = nullptr) : QDialog(parent) {
+        setWindowTitle("Birth and death limits");
+
+        QVBoxLayout *layout = new QVBoxLayout(this);
+
+        QHBoxLayout *birthLayout = new QHBoxLayout();
+        birthLayout->addWidget(new QLabel("Birth limit:"));
+        birthSpin = new QSpinBox();
+        birthSpin->setRange(1, 1000);
+        birthSpin->setValue(3);
+        birthLayout->addWidget(birthSpin);
+        layout->addLayout(birthLayout);
+
+        QHBoxLayout *deathLayout = new QHBoxLayout();
+        deathLayout->addWidget(new QLabel("Death limit:"));
+        deathSpin = new QSpinBox();
+        deathSpin->setRange(1, 1000);
+        deathSpin->setValue(5);
+        deathLayout->addWidget(deathSpin);
+        layout->addLayout(deathLayout);
+
+        QHBoxLayout *buttonsLayout = new QHBoxLayout();
+        QPushButton *okBtn = new QPushButton("OK");
+        QPushButton *cancelBtn = new QPushButton("Cancel");
+        buttonsLayout->addWidget(okBtn);
+        buttonsLayout->addWidget(cancelBtn);
+        layout->addLayout(buttonsLayout);
+
+        connect(okBtn, &QPushButton::clicked, this, &QDialog::accept);
+        connect(cancelBtn, &QPushButton::clicked, this, &QDialog::reject);
+    }
+
+    int birth() const { return birthSpin->value(); }
+    int death() const { return deathSpin->value(); }
+
+private:
+    QSpinBox *birthSpin;
+    QSpinBox *deathSpin;
+};
 
 class MazeSolvingDialog : public QDialog {
 public:
@@ -510,11 +551,18 @@ int main(int argc, char** argv) {
                 CaveSizeDialog dialog(&window);
                 if (dialog.exec() != QDialog::Accepted) return;
 
+                CaveBirthAndDeathDialog dialogBD(&window);
+                if (dialogBD.exec() != QDialog::Accepted) return;
+
                 int rows = dialog.rows();
                 int cols = dialog.cols();
                 int chance = dialog.chance();
+                int birth = dialogBD.birth();
+                int death = dialogBD.death();
 
                 cave.generate(rows, cols, chance);
+                cave.set_birth(birth);
+                cave.set_death(death);
                 // Пересоздаём виджет сетки
                 caveWidget->setParent(nullptr);
                 delete caveWidget;
@@ -579,7 +627,11 @@ int main(int argc, char** argv) {
         }else {
             QString fileName = QFileDialog::getOpenFileName(&window, "Load from file", "", "Cave (*.cv);;");
             if (!fileName.isEmpty()) {
-                try {               
+                try { 
+                    CaveBirthAndDeathDialog dialogBD(&window);
+                    if (dialogBD.exec() != QDialog::Accepted) return; 
+                    cave.set_birth(dialogBD.birth());
+                    cave.set_death(dialogBD.death());            
                     // Попытка загрузки лабиринта
                     cave.load_from_file(fileName.toStdString());
 
