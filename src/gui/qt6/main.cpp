@@ -202,7 +202,7 @@ public:
         birthLayout->addWidget(new QLabel("Birth limit:"));
         birthSpin = new QSpinBox();
         birthSpin->setRange(1, 1000);
-        birthSpin->setValue(3);
+        birthSpin->setValue(4);
         birthLayout->addWidget(birthSpin);
         layout->addLayout(birthLayout);
 
@@ -210,7 +210,7 @@ public:
         deathLayout->addWidget(new QLabel("Death limit:"));
         deathSpin = new QSpinBox();
         deathSpin->setRange(1, 1000);
-        deathSpin->setValue(5);
+        deathSpin->setValue(3);
         deathLayout->addWidget(deathSpin);
         layout->addLayout(deathLayout);
 
@@ -504,6 +504,7 @@ int main(int argc, char** argv) {
     autoBtn->setIcon(QApplication::style()->standardIcon(QStyle::SP_MediaPlay));
     autoBtn->setText("Auto");
     autoBtn->setStyleSheet("font-size: 16px; padding: 5px;");
+    autoBtn->setEnabled(cave.rows() > 0 && cave.cols() > 0 ? true : false);
     autoBtn->show();
 
     QPushButton* nextBtn = new QPushButton(&window);
@@ -511,7 +512,23 @@ int main(int argc, char** argv) {
     nextBtn->setIcon(QApplication::style()->standardIcon(QStyle::SP_ArrowRight));
     nextBtn->setText("Next");
     nextBtn->setStyleSheet("font-size: 16px; padding: 5px;");
+    nextBtn->setEnabled(cave.rows() > 0 && cave.cols() > 0 ? true : false);
     nextBtn->show();
+
+    auto updateButtonsState = [&]() {
+        bool caveExists = (cave.rows() > 0 && cave.cols() > 0);
+        autoBtn->setEnabled(caveExists);
+        nextBtn->setEnabled(caveExists);
+        
+        // Визуальная обратная связь
+        if (caveExists) {
+            autoBtn->setStyleSheet("font-size: 16px; color: white;");
+            nextBtn->setStyleSheet("font-size: 16px; color: white;");
+        } else {
+            autoBtn->setStyleSheet("font-size: 16px; color: gray;");
+            nextBtn->setStyleSheet("font-size: 16px; color: gray;");
+        }
+    };
 
     auto updateMode = [&](int index) {
         if (index == 0) { // Maze mode
@@ -531,14 +548,6 @@ int main(int argc, char** argv) {
         }
     };
 
-    QObject::connect(modeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-                     [&](int index) {
-                         resetBtn->click();
-                         stackedWidget->setCurrentIndex(index);
-                         updateMode(index);
-                     });
-    updateMode(0);
-
     QTimer* messageTimer = new QTimer(&window);
     QObject::connect(messageTimer, &QTimer::timeout, [&]() {
         cave.cellular_iteration();
@@ -550,6 +559,23 @@ int main(int argc, char** argv) {
         caveWidget->update();
     });
     
+
+    QObject::connect(modeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
+                     [&](int index) {
+                         resetBtn->click();
+                         stackedWidget->setCurrentIndex(index);
+                         updateMode(index);
+                         if (messageTimer->isActive()) {
+                             // Если таймер уже запущен - останавливаем
+                             messageTimer->stop();
+                             autoBtn->setIcon(QApplication::style()->standardIcon(QStyle::SP_MediaPlay));
+                             autoBtn->setText(" Auto"); // Текст с пробелом для выравнивания
+                             return;
+                         }
+                     });
+    updateMode(0);
+
+
     QObject::connect(autoBtn, &QPushButton::clicked, [&]() {
         if (messageTimer->isActive()) {
             // Если таймер уже запущен - останавливаем
@@ -645,7 +671,7 @@ int main(int argc, char** argv) {
                     }
                 }
                 caveWidget->update();
-
+                updateButtonsState();
             } catch (const std::exception& e) {
                 // Показываем пользователю окно с ошибкой
                 QMessageBox::critical(&window, "Ошибка генерации пещеры", e.what());
@@ -717,7 +743,7 @@ int main(int argc, char** argv) {
                         }
                     }
                     caveWidget->update();
-
+                    updateButtonsState();
                 } catch (const std::exception& e) {
                     // Показываем пользователю окно с ошибкой
                     QMessageBox::critical(&window, "Ошибка загрузки пещеры", e.what());
@@ -753,10 +779,17 @@ int main(int argc, char** argv) {
 
         grid = new GridWidget(0, 0, &window);
         caveWidget = new CaveWidget(0, 0, &window);
-
-        messageTimer->stop();
+        updateButtonsState();
+        if (messageTimer->isActive()) {
+            // Если таймер уже запущен - останавливаем
+            messageTimer->stop();
+            autoBtn->setIcon(QApplication::style()->standardIcon(QStyle::SP_MediaPlay));
+            autoBtn->setText(" Auto"); // Текст с пробелом для выравнивания
+            
+            return;
+        }
     });
-
+    
     window.show();
     return app.exec();
 
