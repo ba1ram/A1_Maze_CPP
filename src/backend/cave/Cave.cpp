@@ -7,6 +7,14 @@ Cave::Cave(const std::string& filePath) {
     load_from_file(filePath);
 }
 
+void Cave::release(){
+    rowCount = 0;
+    colCount = 0;
+    birthLimit = 0;
+    deathLimit = 0;
+    cells.clear();
+}
+
 void Cave::set_birth(int b) {
     if (b < 0 || b > 7) throw std::runtime_error("\"birth\" must have a value between 0 and 7");
     birthLimit = b;

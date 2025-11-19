@@ -13,6 +13,8 @@ public:
 
     Cave(const std::string& filePath);
 
+    void release();
+
     std::size_t rows() const { return rowCount; }
     std::size_t cols() const { return colCount; }
     std::size_t birth() const { return birthLimit; }
