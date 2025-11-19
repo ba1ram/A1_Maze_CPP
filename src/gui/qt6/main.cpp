@@ -753,6 +753,8 @@ int main(int argc, char** argv) {
 
         grid = new GridWidget(0, 0, &window);
         caveWidget = new CaveWidget(0, 0, &window);
+
+        messageTimer->stop();
     });
 
     window.show();
