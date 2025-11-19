@@ -11,8 +11,86 @@
 #include <QtWidgets/QVBoxLayout>
 #include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QMessageBox>
+#include <QtWidgets/QComboBox>
+#include <QtWidgets/QStackedWidget>
 #include <vector>
 #include <iostream>
+#include "../../backend/A1_Maze.h"
+#include "QtWidgets/QMessageBox"
+
+class CaveWidget : public QFrame {
+public:
+    CaveWidget(int rows, int cols, QWidget* parent = nullptr)
+        : QFrame(parent), m_rows(rows), m_cols(cols) 
+    {
+        setFixedSize(500, 500);
+        move(10, 10);
+        
+        // Инициализируем пещеру (все клетки "мертвые")
+        m_cave.resize(rows, std::vector<bool>(cols, false));
+        
+        setFrameShape(QFrame::Panel);
+        setFrameShadow(QFrame::Sunken);
+        setLineWidth(3);
+        if(m_rows == 0 || m_cols == 0)
+            setStyleSheet("background-color: #4f4f4f;");
+        else 
+            setStyleSheet("background-color: #d7d7d7;");
+        show();
+    }
+
+    void setCaveData(const std::vector<std::vector<bool>>& cave) {
+        m_cave = cave;
+        m_rows = cave.size();
+        m_cols = cave.empty() ? 0 : cave[0].size();
+        update();
+    }
+
+    void setRowsCols(int rows, int cols) {
+        m_rows = rows;
+        m_cols = cols;
+        m_cave.resize(rows, std::vector<bool>(cols, false));
+        update();
+    }
+
+    void set_cell(int row, int col, bool state){
+        m_cave[row][col] = state;
+    }
+
+protected:
+    void paintEvent(QPaintEvent* event) override {
+        Q_UNUSED(event);
+        if (m_rows == 0 || m_cols == 0) return;
+
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+
+        int cellWidth = width() / m_cols;
+        int cellHeight = height() / m_rows;
+
+        // Рисуем сетку и закрашиваем "живые" клетки
+        for (int i = 0; i < m_rows; ++i) {
+            for (int j = 0; j < m_cols; ++j) {
+                int x = j * cellWidth;
+                int y = i * cellHeight;
+
+                if (m_cave[i][j]) {
+                    // Живая клетка - закрашиваем
+                    painter.fillRect(x, y, cellWidth, cellHeight, Qt::black);
+                }
+
+                // Рисуем сетку
+                painter.setPen(QPen(Qt::gray, 1));
+                painter.drawRect(x, y, cellWidth, cellHeight);
+            }
+        }
+    }
+
+private:
+    int m_rows = 0;
+    int m_cols = 0;
+    std::vector<std::vector<bool>> m_cave;
+};
 
 
 
@@ -58,6 +136,59 @@ private:
     QSpinBox *rowsSpin;
     QSpinBox *colsSpin;
 };
+
+class CaveSizeDialog : public QDialog {
+public:
+    CaveSizeDialog(QWidget *parent = nullptr) : QDialog(parent) {
+        setWindowTitle("Cave size");
+
+        QVBoxLayout *layout = new QVBoxLayout(this);
+
+        QHBoxLayout *rowsLayout = new QHBoxLayout();
+        rowsLayout->addWidget(new QLabel("Rows count:"));
+        rowsSpin = new QSpinBox();
+        rowsSpin->setRange(1, 1000);
+        rowsSpin->setValue(20);
+        rowsLayout->addWidget(rowsSpin);
+        layout->addLayout(rowsLayout);
+
+        QHBoxLayout *colsLayout = new QHBoxLayout();
+        colsLayout->addWidget(new QLabel("Columns count:"));
+        colsSpin = new QSpinBox();
+        colsSpin->setRange(1, 1000);
+        colsSpin->setValue(20);
+        colsLayout->addWidget(colsSpin);
+        layout->addLayout(colsLayout);
+
+        QHBoxLayout *chanceLayout = new QHBoxLayout();
+        chanceLayout->addWidget(new QLabel("Chance:"));
+        chanceSpin = new QSpinBox();
+        chanceSpin->setRange(0, 1000);
+        chanceSpin->setValue(45);
+        chanceLayout->addWidget(chanceSpin);
+        layout->addLayout(chanceLayout);
+
+        QHBoxLayout *buttonsLayout = new QHBoxLayout();
+        QPushButton *okBtn = new QPushButton("OK");
+        QPushButton *cancelBtn = new QPushButton("Cancel");
+        buttonsLayout->addWidget(okBtn);
+        buttonsLayout->addWidget(cancelBtn);
+        layout->addLayout(buttonsLayout);
+
+        connect(okBtn, &QPushButton::clicked, this, &QDialog::accept);
+        connect(cancelBtn, &QPushButton::clicked, this, &QDialog::reject);
+    }
+
+    int rows() const { return rowsSpin->value(); }
+    int cols() const { return colsSpin->value(); }
+    int chance() const { return chanceSpin->value(); }
+
+private:
+    QSpinBox *rowsSpin;
+    QSpinBox *colsSpin;
+    QSpinBox *chanceSpin;
+};
+
 
 class MazeSolvingDialog : public QDialog {
 public:
@@ -276,14 +407,29 @@ int main(int argc, char** argv) {
     QApplication app(argc, argv);
 
     Maze maze;
+    Cave cave;
 
     QWidget window;
-    window.setWindowTitle("Maze");
+    window.setWindowTitle("A1_Maze");
     window.resize(730, 520);
     window.setFixedSize(730, 520);
     window.setStyleSheet("background-color: #3c3c3c; color: white;");
 
+    // ComboBox для выбора режима
+    QComboBox* modeCombo = new QComboBox(&window);
+    modeCombo->setGeometry(520, 10, 200, 30);
+    modeCombo->addItem("Maze");
+    modeCombo->addItem("Cave");
+    modeCombo->setStyleSheet("font-size: 16px;");
+
+    QStackedWidget* stackedWidget = new QStackedWidget(&window);
+    stackedWidget->setGeometry(10, 10, 500, 500);
+
     GridWidget* grid = new GridWidget(0, 0, &window); 
+    CaveWidget* caveWidget = new CaveWidget(0, 0, &window);
+
+    stackedWidget->addWidget(grid);
+    stackedWidget->addWidget(caveWidget); 
 
     QPushButton* resetBtn = new QPushButton("Reset", &window);
     resetBtn->setGeometry(520, 460, 200, 50);
@@ -310,62 +456,38 @@ int main(int argc, char** argv) {
     generateBtn->setStyleSheet("font-size: 20px;");
     generateBtn->show();
 
-   QObject::connect(generateBtn, &QPushButton::clicked, [&]() {
-        try {
-            MazeSizeDialog dialog(&window);
-            if (dialog.exec() != QDialog::Accepted) return;
-
-            int rows = dialog.rows();
-            int cols = dialog.cols();
-
-            maze.generate(rows, cols);
-            // Пересоздаём виджет сетки
-            grid->setParent(nullptr);
-            delete grid;
-            grid = new GridWidget(maze.rows(), maze.cols(), &window);
-
-            for(int i = 0; i < maze.rows(); i++){
-                for(int j = 0; j < maze.cols(); j++){
-                    grid->getCell(i, j).setRight(maze.get_call(i, j).right);
-                    grid->getCell(i, j).setBottom(maze.get_call(i, j).bottom);
-                }
-            }
-            grid->update();
-
-        } catch (const std::exception& e) {
-            // Показываем пользователю окно с ошибкой
-            QMessageBox::critical(&window, "Ошибка генерации лабиринта", e.what());
+    auto updateMode = [&](int index) {
+        if (index == 0) { // Maze mode
+            generateBtn->setGeometry(520, 220, 200, 50);
+            solvingBtn->setVisible(true);
+            fromFileBtn->setGeometry(520, 340, 200, 50);
+            toFileBtn->setVisible(true);
+        } else { // Cave mode
+            generateBtn->setGeometry(520, 340, 200, 50);
+            solvingBtn->setVisible(false);
+            fromFileBtn->setGeometry(520, 400, 200, 50);
+            toFileBtn->setVisible(false);
         }
-    });
+    };
 
-   QObject::connect(solvingBtn, &QPushButton::clicked, [&]() {
-        try {
-            MazeSolvingDialog dialog(&window);
-            if (dialog.exec() != QDialog::Accepted) return;
+    QObject::connect(modeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
+                     [&](int index) {
+                         resetBtn->click();
+                         stackedWidget->setCurrentIndex(index);
+                         updateMode(index);
+                     });
+    updateMode(0);
 
-            auto path = maze.bfs_solving({dialog.startRow(), dialog.startCol()},
-                                         {dialog.endRow(), dialog.endCol()});
+    QObject::connect(generateBtn, &QPushButton::clicked, [&]() {
+        if (modeCombo->currentIndex() == 0) {
+            try {
+                MazeSizeDialog dialog(&window);
+                if (dialog.exec() != QDialog::Accepted) return;
 
-            grid->setPath(path);
-            
-            // std::cout << "Solving:" << std::endl;
-            // for(auto item : path){
-            //     std::cout << item.first << " " << item.second << std::endl;
-            // }
+                int rows = dialog.rows();
+                int cols = dialog.cols();
 
-        } catch (const std::exception& e) {
-            // Показываем пользователю окно с ошибкой
-            QMessageBox::critical(&window, "Ошибка решения лабиринта", e.what());
-        }
-    });
-
-   QObject::connect(fromFileBtn, &QPushButton::clicked, [&]() {
-        QString fileName = QFileDialog::getOpenFileName(&window, "Load from file", "", "All files (*.*);;Labyrinth (*.mz);;Text files (*.txt)");
-        if (!fileName.isEmpty()) {
-            try {               
-                // Попытка загрузки лабиринта
-                maze.load_from_file(fileName.toStdString());
-
+                maze.generate(rows, cols);
                 // Пересоздаём виджет сетки
                 grid->setParent(nullptr);
                 delete grid;
@@ -381,7 +503,102 @@ int main(int argc, char** argv) {
 
             } catch (const std::exception& e) {
                 // Показываем пользователю окно с ошибкой
-                QMessageBox::critical(&window, "Ошибка загрузки лабиринта", e.what());
+                QMessageBox::critical(&window, "Ошибка генерации лабиринта", e.what());
+            }
+        } else{
+            try {
+                CaveSizeDialog dialog(&window);
+                if (dialog.exec() != QDialog::Accepted) return;
+
+                int rows = dialog.rows();
+                int cols = dialog.cols();
+                int chance = dialog.chance();
+
+                cave.generate(rows, cols, chance);
+                // Пересоздаём виджет сетки
+                caveWidget->setParent(nullptr);
+                delete caveWidget;
+                caveWidget = new CaveWidget(cave.rows(), cave.cols(), &window);
+
+                for(int i = 0; i < cave.rows(); i++){
+                    for(int j = 0; j < cave.cols(); j++){
+                        caveWidget->set_cell(i, j, cave.get_call(i, j));
+                    }
+                }
+                caveWidget->update();
+
+            } catch (const std::exception& e) {
+                // Показываем пользователю окно с ошибкой
+                QMessageBox::critical(&window, "Ошибка генерации пещеры", e.what());
+            }
+        }
+    });
+
+   QObject::connect(solvingBtn, &QPushButton::clicked, [&]() {
+        try {
+            MazeSolvingDialog dialog(&window);
+            if (dialog.exec() != QDialog::Accepted) return;
+
+            auto path = maze.bfs_solving({dialog.startRow(), dialog.startCol()},
+                                         {dialog.endRow(), dialog.endCol()});
+
+            grid->setPath(path);
+
+        } catch (const std::exception& e) {
+            // Показываем пользователю окно с ошибкой
+            QMessageBox::critical(&window, "Ошибка решения лабиринта", e.what());
+        }
+    });
+
+   QObject::connect(fromFileBtn, &QPushButton::clicked, [&]() {
+        if (modeCombo->currentIndex() == 0) {
+            QString fileName = QFileDialog::getOpenFileName(&window, "Load from file", "", "Labyrinth (*.mz);;");
+            if (!fileName.isEmpty()) {
+                try {               
+                    // Попытка загрузки лабиринта
+                    maze.load_from_file(fileName.toStdString());
+
+                    // Пересоздаём виджет сетки
+                    grid->setParent(nullptr);
+                    delete grid;
+                    grid = new GridWidget(maze.rows(), maze.cols(), &window);
+
+                    for(int i = 0; i < maze.rows(); i++){
+                        for(int j = 0; j < maze.cols(); j++){
+                            grid->getCell(i, j).setRight(maze.get_call(i, j).right);
+                            grid->getCell(i, j).setBottom(maze.get_call(i, j).bottom);
+                        }
+                    }
+                    grid->update();
+
+                } catch (const std::exception& e) {
+                    // Показываем пользователю окно с ошибкой
+                    QMessageBox::critical(&window, "Ошибка загрузки лабиринта", e.what());
+                }
+            }
+        }else {
+            QString fileName = QFileDialog::getOpenFileName(&window, "Load from file", "", "Cave (*.cv);;");
+            if (!fileName.isEmpty()) {
+                try {               
+                    // Попытка загрузки лабиринта
+                    cave.load_from_file(fileName.toStdString());
+
+                    // Пересоздаём виджет сетки
+                    caveWidget->setParent(nullptr);
+                    delete caveWidget;
+                    caveWidget = new CaveWidget(cave.rows(), cave.cols(), &window);
+
+                    for(int i = 0; i < cave.rows(); i++){
+                        for(int j = 0; j < cave.cols(); j++){
+                            caveWidget->set_cell(i, j, cave.get_call(i, j));
+                        }
+                    }
+                    caveWidget->update();
+
+                } catch (const std::exception& e) {
+                    // Показываем пользователю окно с ошибкой
+                    QMessageBox::critical(&window, "Ошибка загрузки пещеры", e.what());
+                }
             }
         }
     });
@@ -392,7 +609,7 @@ int main(int argc, char** argv) {
             &window,
             "Save to file",
             "",
-            "All files (*.*);;Labyrinth (*.mz);;Text files (*.txt)"
+            "Labyrinth (*.mz);;"
         );
 
         if (!fileName.isEmpty()) {
@@ -407,9 +624,12 @@ int main(int argc, char** argv) {
 
     QObject::connect(resetBtn, &QPushButton::clicked, [&]() {
         grid->setParent(nullptr);
+        caveWidget->setParent(nullptr);
         delete grid;
+        delete caveWidget;
 
         grid = new GridWidget(0, 0, &window);
+        caveWidget = new CaveWidget(0, 0, &window);
     });
 
     window.show();
