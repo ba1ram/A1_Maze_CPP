@@ -7,6 +7,15 @@ Cave::Cave(const std::string& filePath) {
     load_from_file(filePath);
 }
 
+void Cave::set_birth(int b) {
+    if (b < 0 || b > 7) throw std::runtime_error("\"birth\" must have a value between 0 and 7");
+    birthLimit = b;
+}
+void Cave::set_death(int d) {
+    if (d < 0 || d > 7) throw std::runtime_error("\"death\" must have a value between 0 and 7");
+    deathLimit = d;
+}
+
 bool Cave::get_call(std::size_t r, std::size_t c){
     return cells.at(r).at(c);
 }
@@ -54,12 +63,7 @@ void Cave::generate(std::size_t rows, std::size_t cols, int chance) {
     }
 }
 
-void Cave::cellular_iteration(int birth, int death) {
-    if (birth < 0 || birth > 7) 
-        throw std::runtime_error("\"birth\" must have a value between 0 and 7");
-    if (death < 0 || death > 7) 
-        throw std::runtime_error("\"death\" must have a value between 0 and 7");
-
+void Cave::cellular_iteration() {
     std::vector<std::vector<bool>> new_cells = cells;
 
     for (std::size_t r = 0; r < rowCount; r++) {
@@ -67,12 +71,12 @@ void Cave::cellular_iteration(int birth, int death) {
             int alive_neighbors = count_alive_neighbors(r, c);
             
             if (cells[r][c]) { 
-                if (alive_neighbors < death) {
+                if (alive_neighbors < (int)deathLimit) {
                     new_cells[r][c] = false;
                 }
    
             } else {
-                if (alive_neighbors > birth) {
+                if (alive_neighbors > (int)birthLimit) {
                     new_cells[r][c] = true; 
                 }
                
