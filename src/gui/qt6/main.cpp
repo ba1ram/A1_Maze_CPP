@@ -495,9 +495,9 @@ int main(int argc, char** argv) {
     solvingBtn->show();
 
     QPushButton* agentBtn = new QPushButton("Agent", &window);
-    solvingBtn->setGeometry(520, 220, 200, 50);
-    solvingBtn->setStyleSheet("font-size: 20px;");
-    solvingBtn->show();
+    agentBtn->setGeometry(520, 220, 200, 50);
+    agentBtn->setStyleSheet("font-size: 20px;");
+    agentBtn->show();
 
     QPushButton* generateBtn = new QPushButton("Generate", &window);
     generateBtn->setGeometry(520, 160, 200, 50);
