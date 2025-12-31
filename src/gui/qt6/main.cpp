@@ -489,7 +489,7 @@ int main(int argc, char** argv) {
     fromFileBtn->setStyleSheet("font-size: 20px;");
     fromFileBtn->show();
 
-    QPushButton* fromFileBtn = new QPushButton("ML Agent", &window);
+    QPushButton* agentBtn = new QPushButton("ML Agent", &window);
     fromFileBtn->setGeometry(520, 280, 200, 50);
     fromFileBtn->setStyleSheet("font-size: 20px;");
     fromFileBtn->show();
