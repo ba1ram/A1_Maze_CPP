@@ -82,3 +82,12 @@ TEST(cave, CaveClassIterateTest){
     EXPECT_NO_THROW(cave.cellular_iteration());
 
 }
+
+TEST(cave, CaveClassReleaseTest){
+    Cave cave;
+    cave.generate(10, 10, 45);
+    EXPECT_NO_THROW(cave.set_birth(3));
+    EXPECT_NO_THROW(cave.set_death(5));
+    EXPECT_NO_THROW(cave.cellular_iteration());
+    cave.release();
+}

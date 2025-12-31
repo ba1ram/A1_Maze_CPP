@@ -18,6 +18,19 @@ CallWalls Maze::get_call(size_t r, size_t c){
     return walls.at(r).at(c);
 }
 
+bool Maze::can_move(int r, int c, Action a) const {
+    switch (a) {
+        case Action::RIGHT:
+            return c + 1 < (int)colCount && !walls[r][c].right;
+        case Action::LEFT:
+            return c > 0 && !walls[r][c - 1].right;
+        case Action::DOWN:
+            return r + 1 < (int)rowCount && !walls[r][c].bottom;
+        case Action::UP:
+            return r > 0 && !walls[r - 1][c].bottom;
+    }
+    return false;
+}
 
 void Maze::load_from_file(const std::string& path) {
     std::ifstream file(path);
