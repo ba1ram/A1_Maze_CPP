@@ -73,7 +73,7 @@ void Maze::save_to_file(const std::string& path){
     }
 }
 
-void Maze::generate(size_t rows, size_t cols) {
+void Maze::generate(size_t rows, size_t cols, int rowPossible, int colPossible) {
     if (rows <= 0 || rows > 50 || cols <= 0 || cols > 50) 
         throw std::runtime_error("Invalid matrix size");
 
@@ -83,7 +83,7 @@ void Maze::generate(size_t rows, size_t cols) {
 
     std::random_device rd;
     std::mt19937 gen(rd());
-    std::uniform_int_distribution<> dist(0, 1);
+    std::uniform_int_distribution<> dist(0, 100);
 
     DSU sets(rowCount * colCount);
     for(std::size_t r = 0; r < rowCount; r++){
@@ -94,7 +94,7 @@ void Maze::generate(size_t rows, size_t cols) {
         for(std::size_t c = 0; c < colCount; c++){ 
             int curIndex = c + r * colCount;
             if(c > 0 && sets.find(curIndex - 1) != sets.find(curIndex)){
-                if(r == rowCount - 1 ||  dist(gen) == true){
+                if(r == rowCount - 1 ||  dist(gen) < rowPossible){
                     sets.set_union(curIndex - 1, curIndex);
                     walls[r][c - 1].right = false;
                 }
@@ -112,7 +112,7 @@ void Maze::generate(size_t rows, size_t cols) {
                 openFlag = true;
             }
             else{
-                openFlag = dist(gen);
+                openFlag = dist(gen) < colPossible;
                 if(openFlag){
                     loweredDown.insert(sets.find(curIndex));
                 }
