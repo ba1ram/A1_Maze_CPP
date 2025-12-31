@@ -155,3 +155,33 @@ TEST(maze, MazeClassBFSSolvingWrongPointsTest){
     EXPECT_ANY_THROW(maze.bfs_solving({0, 0}, {3, 4}));
     EXPECT_ANY_THROW(maze.bfs_solving({2, 2}, {2, 2}));
 }
+
+TEST(maze, AgentClassInitTest){
+    Maze maze("./fixtures/Maze4x4.mz");
+    QLearningAgent agent(maze, {3, 3});
+}
+
+TEST(maze, AgentClassTrainTest){
+    Maze maze("./fixtures/Maze4x4.mz");
+    QLearningAgent agent(maze, {3, 3});
+    agent.train(1000, 3000);
+}
+
+TEST(maze, AgentClassSolveTest){
+    Maze maze("./fixtures/Maze4x4.mz");
+    QLearningAgent agent(maze, {3, 3});
+    EXPECT_NO_THROW(agent.train(1000, 3000));
+    EXPECT_NO_THROW(agent.solve({0, 0}));
+}
+
+TEST(maze, AgentClassWrongInitTest){
+    Maze maze("./fixtures/Maze4x4.mz");
+    EXPECT_ANY_THROW(QLearningAgent agent(maze, {5, 3}));
+}
+
+TEST(maze, AgentClassWrongSolveTest){
+    Maze maze("./fixtures/Maze4x4.mz");
+    QLearningAgent agent(maze, {3, 3});
+    EXPECT_NO_THROW(agent.train(1000, 3000));
+    EXPECT_ANY_THROW(agent.solve({-1, 0}));
+}
