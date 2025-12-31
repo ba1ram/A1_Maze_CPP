@@ -489,12 +489,12 @@ int main(int argc, char** argv) {
     fromFileBtn->setStyleSheet("font-size: 20px;");
     fromFileBtn->show();
 
-    QPushButton* agentBtn = new QPushButton("ML Agent", &window);
-    fromFileBtn->setGeometry(520, 280, 200, 50);
-    fromFileBtn->setStyleSheet("font-size: 20px;");
-    fromFileBtn->show();
-
     QPushButton* solvingBtn = new QPushButton("Solving", &window);
+    solvingBtn->setGeometry(520, 280, 200, 50);
+    solvingBtn->setStyleSheet("font-size: 20px;");
+    solvingBtn->show();
+
+    QPushButton* agentBtn = new QPushButton("Agent", &window);
     solvingBtn->setGeometry(520, 220, 200, 50);
     solvingBtn->setStyleSheet("font-size: 20px;");
     solvingBtn->show();
@@ -505,7 +505,7 @@ int main(int argc, char** argv) {
     generateBtn->show();
 
     QPushButton* autoBtn = new QPushButton(&window);
-    autoBtn->setGeometry(520, 220, 100, 50);
+    autoBtn->setGeometry(520, 280, 100, 50);
     autoBtn->setIcon(QApplication::style()->standardIcon(QStyle::SP_MediaPlay));
     autoBtn->setText("Auto");
     autoBtn->setStyleSheet("font-size: 16px; padding: 5px;");
@@ -513,7 +513,7 @@ int main(int argc, char** argv) {
     autoBtn->show();
 
     QPushButton* nextBtn = new QPushButton(&window);
-    nextBtn->setGeometry(620, 220, 100, 50);
+    nextBtn->setGeometry(620, 280, 100, 50);
     nextBtn->setIcon(QApplication::style()->standardIcon(QStyle::SP_ArrowRight));
     nextBtn->setText("Next");
     nextBtn->setStyleSheet("font-size: 16px; padding: 5px;");
@@ -539,7 +539,8 @@ int main(int argc, char** argv) {
         if (index == 0) { // Maze mode
             autoBtn->setVisible(false);
             nextBtn->setVisible(false);
-            generateBtn->setGeometry(520, 220, 200, 50);
+            generateBtn->setGeometry(520, 160, 200, 50);
+            agentBtn->setVisible(true);
             solvingBtn->setVisible(true);
             fromFileBtn->setGeometry(520, 340, 200, 50);
             toFileBtn->setVisible(true);
@@ -547,6 +548,7 @@ int main(int argc, char** argv) {
             autoBtn->setVisible(true);
             nextBtn->setVisible(true);
             generateBtn->setGeometry(520, 340, 200, 50);
+            agentBtn->setVisible(false);
             solvingBtn->setVisible(false);
             fromFileBtn->setGeometry(520, 400, 200, 50);
             toFileBtn->setVisible(false);
