@@ -6,6 +6,9 @@
 #include <stdexcept>
 #include <iostream>
 
+
+enum class Action { UP, DOWN, LEFT, RIGHT };
+
 struct CallWalls {
     bool right = true;
     bool bottom = true;
@@ -74,7 +77,7 @@ public:
     std::size_t cols() const { return colCount; }
 
     CallWalls get_call(size_t r, size_t c);
-
+    bool can_move(int r, int c, Action a) const;
 
     void load_from_file(const std::string& path);
     void save_to_file(const std::string& path);
