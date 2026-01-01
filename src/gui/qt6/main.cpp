@@ -702,6 +702,21 @@ int main(int argc, char** argv) {
         }
     });
 
+   QObject::connect(agentBtn, &QPushButton::clicked, [&]() {
+        try {
+            MazeSolvingDialog dialog(&window);
+            if (dialog.exec() != QDialog::Accepted) return;
+
+            QLearningAgent agent(maze, {dialog.endRow(), dialog.endCol()});
+            agent.train(maze.rows() * maze.cols() * 10, maze.rows() * maze.cols() * 30);
+            auto path = agent.solve({dialog.startRow(), dialog.startCol()});
+            grid->setPath(path);
+        } catch (const std::exception& e) {
+            // Показываем пользователю окно с ошибкой
+            QMessageBox::critical(&window, "Ошибка агента", e.what());
+        }
+    });
+
    QObject::connect(fromFileBtn, &QPushButton::clicked, [&]() {
         if (modeCombo->currentIndex() == 0) {
             QString fileName = QFileDialog::getOpenFileName(&window, "Load from file", "", "Labyrinth (*.mz);;");
