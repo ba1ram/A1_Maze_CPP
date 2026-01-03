@@ -1,0 +1,53 @@
+body {
+  background-color: #3c3c3c;
+  font-family: sans-serif;
+  color: white;
+}
+
+#app {
+  display: flex;
+  width: 730px;
+  height: 520px;
+  margin: 20px auto;
+}
+
+#workspace {
+  width: 500px;
+  height: 500px;
+  background-color: #d7d7d7;
+  border: 3px solid #222;
+}
+
+canvas {
+  display: block;
+}
+
+#controls {
+  width: 200px;
+  margin-left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+button, select {
+  height: 40px;
+  font-size: 16px;
+  background-color: #555;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #666;
+}
+
+button.danger {
+  margin-top: auto;
+  background-color: #a33;
+}
+
+button.danger:hover {
+  background-color: #c44;
+}
