@@ -4,8 +4,8 @@ const agentBtn = document.getElementById("agentBtn");
 const solveBtn = document.getElementById("solveBtn");
 
 document.getElementById("generateBtn").onclick = async () => {
-  const rows = 20;
-  const cols = 20;
+  const rows = Number(document.getElementById("rowsInput").value);
+  const cols = Number(document.getElementById("colsInput").value);
 
   await fetch(`/maze/generate?rows=${rows}&cols=${cols}`, {
     method: "POST"
@@ -15,8 +15,10 @@ document.getElementById("generateBtn").onclick = async () => {
 };
 
 document.getElementById("solveBtn").onclick = async () => {
-    const sr = 0, sc = 0;
-    const er = 19, ec = 19;
+    const sr = Number(document.getElementById("srInput").value);
+    const sc = Number(document.getElementById("scInput").value);
+    const er = Number(document.getElementById("erInput").value);
+    const ec = Number(document.getElementById("ecInput").value);
 
     const formData = new URLSearchParams();
     formData.append("sr", sr);
@@ -52,7 +54,7 @@ document.getElementById("importBtn").onclick = () => {
 
     input.onchange = async (e) => {
         const file = e.target.files[0];
-        const content = await file.text();  // читаем текст из файла
+        const content = await file.text(); 
 
         await fetch("/maze/import", {
             method: "POST",
@@ -65,10 +67,6 @@ document.getElementById("importBtn").onclick = () => {
 
     input.click();
 };
-document.getElementById("agentBtn").onclick = () => {
-  // позже: agent training
-};
-
 document.getElementById("resetBtn").onclick = () => {
   const ctx = mazeCanvas.getContext("2d");
   ctx.clearRect(0, 0, 500, 500);
@@ -109,7 +107,7 @@ function drawMaze(maze) {
   }
 }
 
-let currentMaze = null; // глобально
+let currentMaze = null; 
 
 async function loadMaze() {
     const res = await fetch("/maze");

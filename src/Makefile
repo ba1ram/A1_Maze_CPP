@@ -9,6 +9,7 @@ INCDIR = $(PREFIX)/include
 all:
 	@$(MAKE) -C ./backend
 	@$(MAKE) -C ./gui/qt6
+	@$(MAKE) -C ./server/
 
 install: all
 	mkdir -p $(DESTDIR)$(BINDIR)
@@ -26,6 +27,7 @@ uninstall:
 clean :
 	@-$(MAKE) -C ./backend clean
 	@$(MAKE) -C ./gui/qt6 clean
+	@$(MAKE) -C ./server clean
 	@$(MAKE) -C ./tests clean
 
 dvi :

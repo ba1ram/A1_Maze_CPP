@@ -1,5 +1,5 @@
 #include <iostream>
-#include "../backend/A1_Maze.h"
+#include "A1_Maze.h"
 #include "httplib.h"
 #include <fstream>
 

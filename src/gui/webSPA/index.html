@@ -9,23 +9,63 @@
 
 <div id="app">
 
-  <!-- Левая часть (canvas) -->
+
   <div id="workspace">
     <canvas id="mazeCanvas" width="500" height="500"></canvas>
   </div>
 
-  <!-- Правая панель -->
-  <div id="controls">
+
+    <div id="controls">
+
+    <div class="size-row">
+        <label>
+        Rows:
+        <input type="number" id="rowsInput" value="20" min="2" max="100">
+        </label>
+
+        <label>
+        Cols:
+        <input type="number" id="colsInput" value="20" min="2" max="100">
+        </label>
+    </div>
 
     <button id="generateBtn">Generate</button>
-    <button id="agentBtn">Agent</button>
+
+    <hr>
+
+    <div class="solve-block">
+
+    <div class="coord-row">
+        <label>
+        Start row:
+        <input type="number" id="srInput" value="0" min="0">
+        </label>
+        <label>
+        Start col:
+        <input type="number" id="scInput" value="0" min="0">
+        </label>
+    </div>
+
+    <div class="coord-row">
+        <label>
+        End row:
+        <input type="number" id="erInput" value="19" min="0">
+        </label>
+        <label>
+        End col:
+        <input type="number" id="ecInput" value="19" min="0">
+        </label>
+    </div>
+
     <button id="solveBtn">Solving</button>
+
+    </div>
+
     <button id="importBtn">Import</button>
     <button id="exportBtn">Export</button>
-
     <button id="resetBtn" class="danger">Reset</button>
 
-  </div>
+    </div>
 </div>
 
 <script src="script.js"></script>
